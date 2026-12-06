@@ -9,9 +9,9 @@ const hindSiliguri = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
-  title: "নাগরিক বই | Nagarik Boi — Under Construction",
+  title: "নাগরিক বই | Nagarik Boi — বই ভাগ করে পড়ার কমিউনিটি",
   description:
-    "নাগরিক বই — শীঘ্রই আসছে। Nagarik Boi website is under construction.",
+    "নাগরিক বই — পাঠক থেকে পাঠকের কাছে বই পৌঁছে দেওয়ার এক উন্মুক্ত কমিউনিটি। বই ভাগ করে পড়ুন, নতুন পাঠকের সঙ্গে পরিচিত হোন।",
   metadataBase: new URL("https://nagarikboi.com"),
 };
 
