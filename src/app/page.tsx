@@ -67,7 +67,6 @@ export default function Home() {
           <div className="art-stamp"><span>বই ভাগ<br />করে পড়ি</span><b>✳</b></div>
           <div className="art-caption caption-bottom">A COMMUNITY OF READERS</div>
         </div>
-        <div className="hero-bottomline"><span>০১ / পরিচয়</span><span className="bottomline-rule" /><span>পাতা উল্টান, গল্প ছড়িয়ে দিন</span></div>
       </section>
 
       <section className="intro-section" id="about">
