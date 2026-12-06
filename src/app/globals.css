@@ -96,11 +96,198 @@ body {
   100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
 }
 
+/* ---------- Motion-graphics layer ---------- */
+
+/* Rotating conic light rays behind everything */
+.rays {
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.035) 0deg 8deg,
+    transparent 8deg 22deg
+  );
+  mask-image: radial-gradient(circle, black 0%, transparent 55%);
+  -webkit-mask-image: radial-gradient(circle, black 0%, transparent 55%);
+  animation: rays-spin 90s linear infinite;
+}
+@keyframes rays-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Faint grid that slowly drifts diagonally */
+.grid-drift {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+  animation: grid-drift 20s linear infinite;
+}
+@keyframes grid-drift {
+  to { background-position: 48px 48px, 48px 48px; }
+}
+
+/* Twinkling sparkles */
+.sparkle {
+  opacity: 0;
+  box-shadow: 0 0 8px 2px rgba(245, 197, 66, 0.6);
+  animation: twinkle 4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 0.9; transform: scale(1.2); }
+}
+
+/* Icon block pops in with a slight overshoot */
+.pop-in {
+  opacity: 0;
+  animation: pop-in 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.3) rotate(-20deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* Plain bob for the icon (inside pop-in wrapper) */
+.bob:not(.fade-up) {
+  display: inline-block;
+  animation: bob 3.5s ease-in-out 0.9s infinite;
+}
+
+/* Orbiting rings and dots */
+.orbit-ring { animation: spin 14s linear infinite; }
+.orbit-ring-rev { animation: spin 10s linear infinite reverse; }
+.orbit { animation: spin 5s linear infinite; }
+.orbit-slow { animation: spin 8s linear infinite reverse; }
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Title words: blur + rise in, then a looping gold shine */
+.word-in {
+  opacity: 0;
+}
+.shine-text {
+  background: linear-gradient(100deg, #ffffff 40%, #f5c542 50%, #ffffff 60%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* room so Bengali vowel signs above the line are not clipped */
+  padding: 0.2em 0.04em 0.1em;
+  margin-top: -0.2em;
+  animation: word-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    shine 5s ease-in-out infinite;
+}
+@keyframes word-in {
+  from { opacity: 0; transform: translateY(30px) scale(0.9); filter: blur(10px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes shine {
+  0%, 55% { background-position: 100% 0; }
+  100% { background-position: -50% 0; }
+}
+
+/* NAGARIK BOI letters drop in one by one */
+.letter-in {
+  opacity: 0;
+  animation: letter-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes letter-in {
+  from { opacity: 0; transform: translateY(-14px) rotateX(90deg); }
+  to { opacity: 1; transform: translateY(0) rotateX(0); }
+}
+
+/* Gold line that draws itself out from the centre */
+.draw-line {
+  transform: scaleX(0);
+  animation: draw-line 1s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards;
+}
+@keyframes draw-line {
+  to { transform: scaleX(1); }
+}
+
+/* Swinging construction signs */
+.swing {
+  transform-origin: 50% 0%;
+  animation: swing 2.4s ease-in-out infinite;
+}
+@keyframes swing {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+
+/* Progress bar: fills, then breathes, with moving caution stripes */
+.progress-fill {
+  width: 0;
+  background-color: #f5c542;
+  animation: progress 2.2s cubic-bezier(0.22, 1, 0.36, 1) 1.6s forwards,
+    progress-breathe 4s ease-in-out 3.8s infinite;
+}
+.stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(15, 61, 46, 0.35) 0 8px,
+    transparent 8px 16px
+  );
+  background-size: 22.6px 22.6px;
+}
+.progress-fill.stripes {
+  animation: progress 2.2s cubic-bezier(0.22, 1, 0.36, 1) 1.6s forwards,
+    progress-breathe 4s ease-in-out 3.8s infinite,
+    stripes-move 1s linear infinite;
+}
+@keyframes progress {
+  to { width: 72%; }
+}
+@keyframes progress-breathe {
+  0%, 100% { width: 72%; }
+  50% { width: 78%; }
+}
+@keyframes stripes-move {
+  to { background-position: 22.6px 0; }
+}
+
+/* Waves sliding along the bottom */
+.wave {
+  left: 0;
+  animation: wave 16s linear infinite;
+}
+.wave-slow {
+  animation-duration: 24s;
+  animation-direction: reverse;
+}
+@keyframes wave {
+  to { transform: translateX(-50%); }
+}
+
+/* Ntecway link: underline sweeps in on hover */
+.link-sweep::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1.5px;
+  width: 100%;
+  background: #f5c542;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s ease;
+}
+.link-sweep:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
 /* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
   }
-  .fade-up { opacity: 1; }
-  .float-up { display: none; }
+  .fade-up, .pop-in, .word-in, .letter-in { opacity: 1; }
+  .draw-line { transform: none; }
+  .progress-fill { width: 72%; }
+  .float-up, .sparkle { display: none; }
 }
