@@ -9,7 +9,7 @@ const floatingBooks = [
 
 export default function Home() {
   return (
-    <main className="animated-bg relative flex flex-1 items-center justify-center overflow-hidden p-6 text-center text-white">
+    <main className="animated-bg relative flex flex-1 items-center justify-center overflow-hidden px-6 pt-6 pb-20 text-center text-white">
       {/* Soft glowing blobs */}
       <div className="blob pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-emerald-300/20 blur-3xl" />
       <div className="blob blob-delay pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-[#f5c542]/15 blur-3xl" />
@@ -55,22 +55,28 @@ export default function Home() {
           <span className="dot h-2.5 w-2.5 rounded-full bg-[#f5c542]" style={{ animationDelay: "0.2s" }} />
           <span className="dot h-2.5 w-2.5 rounded-full bg-[#f5c542]" style={{ animationDelay: "0.4s" }} />
         </div>
-
-        <footer className="fade-up mt-10 space-y-1 text-sm" style={{ animationDelay: "1s" }}>
-          <div className="opacity-80">
-            Managed by{" "}
-            <a
-              href="https://ntecway.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-[#f5c542] underline-offset-4 transition hover:underline"
-            >
-              Ntecway
-            </a>
-          </div>
-          <div className="opacity-60">© 2026 nagarikboi.com</div>
-        </footer>
       </div>
+
+      {/* Bottom bar: copyright left, managed-by right */}
+      <footer
+        className="fade-up absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 px-4 py-4 text-xs sm:px-8 sm:text-sm"
+        style={{ animationDelay: "1s" }}
+      >
+        <div className="text-left opacity-70">
+          © 2026 নাগরিক বই. All rights reserved.
+        </div>
+        <div className="text-right opacity-80">
+          Managed by{" "}
+          <a
+            href="https://ntecway.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[#f5c542] underline-offset-4 transition hover:underline"
+          >
+            Ntecway
+          </a>
+        </div>
+      </footer>
     </main>
   );
 }
