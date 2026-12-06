@@ -1,3 +1,12 @@
 # নাগরিক বই (Nagarik Boi)
 
-Website for https://nagarikboi.com — currently under construction.
+Next.js website for https://nagarikboi.com — hosted on Vercel.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000
