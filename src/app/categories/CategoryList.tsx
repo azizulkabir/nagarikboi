@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
@@ -11,6 +12,7 @@ import type { Book } from "@/lib/types";
 export function CategoryList() {
   const { configured } = useAuth();
   const { categories, loading } = useCategories();
+  const { t } = useLang();
   const [books, setBooks] = useState<Book[]>([]);
   useEffect(() => {
     if (configured) publicBooks().then(setBooks).catch(() => {});
@@ -28,7 +30,7 @@ export function CategoryList() {
 
   if (!configured) return <NotConfigured />;
   if (loading) return <Spinner />;
-  if (!categories.length) return <EmptyState title="এখনো কোনো ক্যাটাগরি যোগ হয়নি" />;
+  if (!categories.length) return <EmptyState title={t("এখনো কোনো ক্যাটাগরি যোগ হয়নি", "No categories yet")} />;
   return (
     <div className="nb-cat-grid nb-fade-in">
       {categories.map((c) => {
@@ -37,7 +39,7 @@ export function CategoryList() {
           <Link key={c.id} className="nb-cat-card" href={`/books?category=${c.id}`}>
             <div>
               <b>{c.name}</b><br />
-              <span>{bn(n.total)}টি বই · {bn(n.free)}টি এখনই সংগ্রহযোগ্য</span>
+              <span>{t(`${bn(n.total)}টি বই · ${bn(n.free)}টি এখনই সংগ্রহযোগ্য`, `${n.total} books · ${n.free} available now`)}</span>
             </div>
             <i>→</i>
           </Link>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthArt, AuthForm } from "@/components/AuthForm";
 
-export const metadata: Metadata = { title: "লগইন" };
+export const metadata: Metadata = { title: "লগইন · Log in" };
 
 export default function LoginPage() {
   return (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthArt, AuthForm } from "@/components/AuthForm";
 
-export const metadata: Metadata = { title: "অ্যাকাউন্ট খুলুন" };
+export const metadata: Metadata = { title: "অ্যাকাউন্ট খুলুন · Sign up" };
 
 export default function RegisterPage() {
   return (

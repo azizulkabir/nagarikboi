@@ -1,12 +1,13 @@
 "use client";
 
+import { useLang } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthProvider";
 import { listCategories } from "@/lib/api";
 import type { Category } from "@/lib/types";
 
-export function PageHero({ kicker, title, children }: { kicker: string; title: ReactNode; children?: ReactNode }) {
+export function PageHero({ kicker, title, children }: { kicker: ReactNode; title: ReactNode; children?: ReactNode }) {
   return (
     <section className="nb-page-hero">
       <div className="section-kicker"><span className="eyebrow-line" /> {kicker}</div>
@@ -20,19 +21,21 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "ok" | "wa
   return <div className={`nb-notice nb-notice-${tone}`}>{children}</div>;
 }
 
-export function Spinner({ label = "লোড হচ্ছে…" }: { label?: string }) {
+export function Spinner({ label }: { label?: string }) {
+  const { t } = useLang();
   return (
     <div className="nb-spinner" role="status">
       <span className="nb-spinner-dot" />
-      <span>{label}</span>
+      <span>{label ?? t("লোড হচ্ছে…", "Loading…")}</span>
     </div>
   );
 }
 
 export function NotConfigured() {
+  const { t } = useLang();
   return (
     <Notice tone="warn">
-      ডেটাবেস সংযোগ এখনো চালু হয়নি। খুব শীঘ্রই বইয়ের তালিকা এখানে দেখা যাবে।
+      {t("ডেটাবেস সংযোগ এখনো চালু হয়নি। খুব শীঘ্রই বইয়ের তালিকা এখানে দেখা যাবে।", "The database is not connected yet. The book list will appear here soon.")}
     </Notice>
   );
 }
@@ -40,17 +43,18 @@ export function NotConfigured() {
 /** Renders children only for a signed-in user; otherwise a sign-in prompt. */
 export function RequireAuth({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
   const { ready, configured, user, isAdmin } = useAuth();
+  const { t } = useLang();
   if (!configured) return <div className="nb-container"><NotConfigured /></div>;
   if (!ready) return <div className="nb-container"><Spinner /></div>;
   if (!user) {
     return (
       <div className="nb-container nb-narrow">
         <div className="nb-card nb-center">
-          <h2>লগইন প্রয়োজন</h2>
-          <p className="nb-muted">এই পাতাটি দেখতে আপনার অ্যাকাউন্টে লগইন করুন।</p>
+          <h2>{t("লগইন প্রয়োজন", "Please log in")}</h2>
+          <p className="nb-muted">{t("এই পাতাটি দেখতে আপনার অ্যাকাউন্টে লগইন করুন।", "Log in to your account to see this page.")}</p>
           <div className="nb-row nb-row-center">
-            <Link className="button button-primary" href="/login">লগইন</Link>
-            <Link className="button button-ghost" href="/register">অ্যাকাউন্ট খুলুন</Link>
+            <Link className="button button-primary" href="/login">{t("লগইন", "Log in")}</Link>
+            <Link className="button button-ghost" href="/register">{t("অ্যাকাউন্ট খুলুন", "Sign up")}</Link>
           </div>
         </div>
       </div>
@@ -59,7 +63,7 @@ export function RequireAuth({ children, admin = false }: { children: ReactNode; 
   if (admin && !isAdmin) {
     return (
       <div className="nb-container nb-narrow">
-        <Notice tone="error">এই পাতাটি শুধু অ্যাডমিনদের জন্য।</Notice>
+        <Notice tone="error">{t("এই পাতাটি শুধু অ্যাডমিনদের জন্য।", "This page is for admins only.")}</Notice>
       </div>
     );
   }

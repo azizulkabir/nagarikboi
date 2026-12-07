@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { coverThumb } from "@/lib/api";
 
 const palettes = [
@@ -18,11 +19,11 @@ function pick(seed: string) {
 export function BookCover({ title, author, url, width = 400 }: { title: string; author?: string; url?: string; width?: number }) {
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img className="nb-cover-img" src={coverThumb(url, width)} alt={`${title} — প্রচ্ছদ`} loading="lazy" />;
+    return <img className="nb-cover-img" src={coverThumb(url, width)} alt={`${title} — ${tr("প্রচ্ছদ", "cover")}`} loading="lazy" />;
   }
   const [bg, fg] = pick(title);
   return (
-    <div className="nb-cover-fallback" style={{ background: bg, color: fg }} aria-label={`${title} — প্রচ্ছদ`}>
+    <div className="nb-cover-fallback" style={{ background: bg, color: fg }} aria-label={`${title} — ${tr("প্রচ্ছদ", "cover")}`}>
       <span className="nb-cover-title">{title}</span>
       {author && <span className="nb-cover-author">{author}</span>}
       <small>NAGARIK BOI</small>

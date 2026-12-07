@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Spinner } from "@/components/ui";
 import { Account } from "./Account";
 
-export const metadata: Metadata = { title: "আমার অ্যাকাউন্ট" };
+export const metadata: Metadata = { title: "আমার অ্যাকাউন্ট · My account" };
 
 export default function AccountPage() {
   return (

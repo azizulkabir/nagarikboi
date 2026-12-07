@@ -9,19 +9,21 @@ import { BookCover } from "@/components/BookCover";
 import { EmptyState, Notice, NotConfigured, Spinner } from "@/components/ui";
 import { bookHistory, cancelRequest, profileComplete, requestBook, watchBook, type HistoryEntry } from "@/lib/api";
 import { EXTEND_DAYS, HOLD_DAYS } from "@/lib/config";
-import { bn, daysUntil, errorMessage, formatDate } from "@/lib/format";
+import { bn, daysUntil, errorMessage, formatDate, langName, personName } from "@/lib/format";
+import { useLang } from "@/lib/i18n";
 import type { Book, ReadRequest } from "@/lib/types";
 
-const historyLabel: Record<HistoryEntry["type"], string> = {
-  collected: "বইটি সংগ্রহ করেছেন",
-  requested: "পড়ার অনুরোধ পাঠিয়েছেন",
-  handed_over: "বইটি হাতে পেয়েছেন",
-  extended: "আরও ৩০ দিন সময় নিয়েছেন",
+const historyLabel: Record<HistoryEntry["type"], [string, string]> = {
+  collected: ["বইটি সংগ্রহ করেছেন", "collected the book"],
+  requested: ["পড়ার অনুরোধ পাঠিয়েছেন", "requested to read it"],
+  handed_over: ["বইটি হাতে পেয়েছেন", "received the book"],
+  extended: ["আরও ৩০ দিন সময় নিয়েছেন", "took 30 more days"],
 };
 
 export function BookDetail() {
   const id = useSearchParams().get("id") ?? "";
   const { configured } = useAuth();
+  const { t } = useLang();
   const [book, setBook] = useState<Book | null | undefined>(undefined);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
 
@@ -37,17 +39,17 @@ export function BookDetail() {
   }, [configured, id, book?.holderId, book?.pendingRequestId]);
 
   if (!configured) return <NotConfigured />;
-  if (!id) return <EmptyState title="কোনো বই নির্বাচন করা হয়নি"><Link className="text-link" href="/books">সব বই দেখুন</Link></EmptyState>;
+  if (!id) return <EmptyState title={t("কোনো বই নির্বাচন করা হয়নি", "No book selected")}><Link className="text-link" href="/books">{t("সব বই দেখুন", "See all books")}</Link></EmptyState>;
   if (book === undefined) return <Spinner />;
-  if (book === null) return <EmptyState title="বইটি খুঁজে পাওয়া যায়নি"><Link className="text-link" href="/books">সব বই দেখুন</Link></EmptyState>;
+  if (book === null) return <EmptyState title={t("বইটি খুঁজে পাওয়া যায়নি", "Book not found")}><Link className="text-link" href="/books">{t("সব বই দেখুন", "See all books")}</Link></EmptyState>;
 
   const badge = statusBadge(book);
   const facts = [
-    ["ক্যাটাগরি", book.categoryName || "—"],
-    ["প্রকাশের সাল", book.publishedYear ? bn(book.publishedYear) : "—"],
-    ["প্রকাশনী", book.publisher || "—"],
-    ["ভাষা", book.language || "—"],
-    ["পৃষ্ঠা", book.pages ? bn(book.pages) : "—"],
+    [t("ক্যাটাগরি", "Category"), book.categoryName || "—"],
+    [t("প্রকাশের সাল", "Year published"), book.publishedYear ? bn(book.publishedYear) : "—"],
+    [t("প্রকাশনী", "Publisher"), book.publisher || "—"],
+    [t("ভাষা", "Language"), langName(book.language) || "—"],
+    [t("পৃষ্ঠা", "Pages"), book.pages ? bn(book.pages) : "—"],
     ["ISBN", book.isbn || "—"],
   ];
 
@@ -58,7 +60,7 @@ export function BookDetail() {
       </div>
       <div className="nb-stack">
         <div>
-          <Link className="text-link" href="/books">← সব বই</Link>
+          <Link className="text-link" href="/books">← {t("সব বই", "All books")}</Link>
           <div className="nb-row" style={{ marginTop: 18 }}>
             <span className={`nb-badge nb-badge-static nb-badge-${badge.tone}`}>{badge.label}</span>
             {book.categoryName && <Link className="nb-pill" href={`/books?category=${book.categoryId}`}>{book.categoryName}</Link>}
@@ -77,32 +79,32 @@ export function BookDetail() {
 
         <div className="nb-grid-2">
           <div className="nb-action-box">
-            <h3>বইটি কার?</h3>
+            <h3>{t("বইটি কার?", "Whose book is it?")}</h3>
             <div className="nb-where">
               <span className="nb-where-icon">✳</span>
               <div>
                 {book.ownerType === "contributor" ? (
                   <>
                     <b>{book.ownerName}</b>
-                    {book.ownerUsername && <div className="nb-small nb-muted">কন্ট্রিবিউটর @{book.ownerUsername}</div>}
+                    {book.ownerUsername && <div className="nb-small nb-muted">{t("কন্ট্রিবিউটর", "Contributor")} @{book.ownerUsername}</div>}
                   </>
                 ) : (
-                  <><b>নাগরিক বই লাইব্রেরি</b><div className="nb-small nb-muted">লাইব্রেরির নিজস্ব বই</div></>
+                  <><b>{t("নাগরিক বই লাইব্রেরি", "Nagarik Boi Library")}</b><div className="nb-small nb-muted">{t("লাইব্রেরির নিজস্ব বই", "Owned by the library")}</div></>
                 )}
               </div>
             </div>
-            <div className="nb-small nb-muted">এ পর্যন্ত {bn(book.timesCollected ?? 0)} জন পাঠক বইটি সংগ্রহ করেছেন।</div>
+            <div className="nb-small nb-muted">{t(`এ পর্যন্ত ${bn(book.timesCollected ?? 0)} জন পাঠক বইটি সংগ্রহ করেছেন।`, `${book.timesCollected ?? 0} readers have collected this book so far.`)}</div>
           </div>
           <div className="nb-action-box">
-            <h3>বইটির যাত্রাপথ</h3>
+            <h3>{t("বইটির যাত্রাপথ", "The book's journey")}</h3>
             {history.length ? (
               <ul className="nb-timeline">
                 {history.filter((h) => h.type !== "requested").slice(0, 6).map((h) => (
-                  <li key={h.id}><b>{h.userName}</b> {historyLabel[h.type]}{h.area ? ` · ${h.area}` : ""}<small>{formatDate(h.at)}</small></li>
+                  <li key={h.id}><b>{personName(h.userName)}</b> {t(...historyLabel[h.type])}{h.area ? ` · ${h.area}` : ""}<small>{formatDate(h.at)}</small></li>
                 ))}
               </ul>
             ) : (
-              <p className="nb-small nb-muted" style={{ margin: 0 }}>বইটি এখনো কোনো পাঠকের হাতে যায়নি। আপনিই হতে পারেন প্রথম পাঠক!</p>
+              <p className="nb-small nb-muted" style={{ margin: 0 }}>{t("বইটি এখনো কোনো পাঠকের হাতে যায়নি। আপনিই হতে পারেন প্রথম পাঠক!", "This book hasn't reached a reader yet. You could be the first!")}</p>
             )}
           </div>
         </div>
@@ -113,6 +115,7 @@ export function BookDetail() {
 
 function ActionBox({ book }: { book: Book }) {
   const { ready, user, profile } = useAuth();
+  const { t } = useLang();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
@@ -142,46 +145,46 @@ function ActionBox({ book }: { book: Book }) {
   else if (mine) {
     body = (
       <>
-        <Notice tone="ok">বইটি এখন আপনার কাছে আছে{held ? ` — ${formatDate(book.holdUntil)} পর্যন্ত রাখতে পারবেন।` : "।"}</Notice>
-        {book.pendingRequestId && <Notice tone="warn"><b>{book.pendingRequesterName}</b> বইটি পড়ার অনুরোধ করেছেন। <Link className="text-link" href="/account?tab=incoming">অনুরোধ দেখুন →</Link></Notice>}
+        <Notice tone="ok">{held ? t(`বইটি এখন আপনার কাছে আছে — ${formatDate(book.holdUntil)} পর্যন্ত রাখতে পারবেন।`, `You have this book now — you can keep it until ${formatDate(book.holdUntil)}.`) : t("বইটি এখন আপনার কাছে আছে।", "You have this book now.")}</Notice>
+        {book.pendingRequestId && <Notice tone="warn"><b>{book.pendingRequesterName}</b> {t("বইটি পড়ার অনুরোধ করেছেন।", "has asked to read this book.")} <Link className="text-link" href="/account?tab=incoming">{t("অনুরোধ দেখুন →", "View request →")}</Link></Notice>}
       </>
     );
   } else if (myRequest) {
     body = (
       <>
-        <Notice tone="info">আপনার অনুরোধ পাঠানো হয়েছে। <b>{book.holderName}</b> বইটি হস্তান্তর করলেই ৯০ দিনের সময় শুরু হবে।</Notice>
+        <Notice tone="info">{t("আপনার অনুরোধ পাঠানো হয়েছে।", "Your request has been sent.")} <b>{personName(book.holderName)}</b> {t("বইটি হস্তান্তর করলেই ৯০ দিনের সময় শুরু হবে।", "— your 90 days start once the book is handed to you.")}</Notice>
         <button className="button button-danger button-sm" disabled={busy}
-          onClick={() => run(() => cancelRequest({ id: book.pendingRequestId, bookId: book.id } as ReadRequest), "অনুরোধটি বাতিল করা হয়েছে।")}>
-          অনুরোধ বাতিল করুন
+          onClick={() => run(() => cancelRequest({ id: book.pendingRequestId, bookId: book.id } as ReadRequest), t("অনুরোধটি বাতিল করা হয়েছে।", "Request cancelled."))}>
+          {t("অনুরোধ বাতিল করুন", "Cancel request")}
         </button>
       </>
     );
   } else if (book.pendingRequestId) {
-    body = <Notice tone="warn">এই বইয়ের জন্য অন্য একজন পাঠকের অনুরোধ অপেক্ষায় আছে। কিছুদিন পর আবার দেখুন।</Notice>;
+    body = <Notice tone="warn">{t("এই বইয়ের জন্য অন্য একজন পাঠকের অনুরোধ অপেক্ষায় আছে। কিছুদিন পর আবার দেখুন।", "Another reader's request for this book is waiting. Please check back in a few days.")}</Notice>;
   } else if (!canRequestNow) {
     body = (
       <>
         <p className="nb-small" style={{ margin: 0 }}>
-          বইটি এখন একজন পাঠকের কাছে আছে। <b>{left !== null ? bn(Math.max(left, 0)) : "—"} দিন</b> পর ({formatDate(book.holdUntil)}) আপনি পড়ার অনুরোধ পাঠাতে পারবেন।
+          {t("বইটি এখন একজন পাঠকের কাছে আছে।", "A reader has this book now.")} {t("আপনি", "You can send a request in")} <b>{left !== null ? bn(Math.max(left, 0)) : "—"} {t("দিন", "days")}</b> {t(`পর (${formatDate(book.holdUntil)}) পড়ার অনুরোধ পাঠাতে পারবেন।`, `(${formatDate(book.holdUntil)}).`)}
         </p>
-        <button className="button button-ghost" disabled>অনুরোধ এখনো খোলেনি</button>
+        <button className="button button-ghost" disabled>{t("অনুরোধ এখনো খোলেনি", "Requests not open yet")}</button>
       </>
     );
   } else if (!user) {
     body = (
       <>
-        <p className="nb-small nb-muted" style={{ margin: 0 }}>বই সংগ্রহ করতে আগে বিনামূল্যে একটি অ্যাকাউন্ট খুলুন।</p>
+        <p className="nb-small nb-muted" style={{ margin: 0 }}>{t("বই সংগ্রহ করতে আগে বিনামূল্যে একটি অ্যাকাউন্ট খুলুন।", "Open a free account to collect books.")}</p>
         <div className="nb-row">
-          <Link className="button button-primary" href={`/login?next=${encodeURIComponent(`/book?id=${book.id}`)}`}>লগইন করে সংগ্রহ করুন</Link>
-          <Link className="button button-ghost" href="/register">অ্যাকাউন্ট খুলুন</Link>
+          <Link className="button button-primary" href={`/login?next=${encodeURIComponent(`/book?id=${book.id}`)}`}>{t("লগইন করে সংগ্রহ করুন", "Log in to collect")}</Link>
+          <Link className="button button-ghost" href="/register">{t("অ্যাকাউন্ট খুলুন", "Sign up")}</Link>
         </div>
       </>
     );
   } else if (!profileComplete(profile)) {
     body = (
       <>
-        <Notice tone="warn">সংগ্রহ করার আগে প্রোফাইলে আপনার মোবাইল নম্বর, জেলা ও এলাকা যোগ করুন — যাতে বইটি আপনার কাছে পৌঁছানো যায়।</Notice>
-        <Link className="button button-primary" href="/account?tab=profile">প্রোফাইল সম্পূর্ণ করুন</Link>
+        <Notice tone="warn">{t("সংগ্রহ করার আগে প্রোফাইলে আপনার মোবাইল নম্বর, জেলা ও এলাকা যোগ করুন — যাতে বইটি আপনার কাছে পৌঁছানো যায়।", "Before collecting, add your mobile number, district and area to your profile — so the book can reach you.")}</Notice>
+        <Link className="button button-primary" href="/account?tab=profile">{t("প্রোফাইল সম্পূর্ণ করুন", "Complete your profile")}</Link>
       </>
     );
   } else {
@@ -189,12 +192,12 @@ function ActionBox({ book }: { book: Book }) {
       <>
         <p className="nb-small" style={{ margin: 0, lineHeight: 1.9 }}>
           {held
-            ? <>বর্তমান পাঠকের সময় শেষ হয়েছে। অনুরোধ পাঠালে <b>{book.holderName}</b> বইটি আপনাকে দেবেন অথবা একবার ৩০ দিন সময় বাড়াতে পারবেন।</>
-            : <>বিনামূল্যে সংগ্রহ করুন। বইটি হাতে পাওয়ার দিন থেকে <b>৯০ দিন</b> আপনার কাছে রাখতে পারবেন।</>}
+            ? <>{t("বর্তমান পাঠকের সময় শেষ হয়েছে। অনুরোধ পাঠালে", "The current reader's time is up. If you send a request,")} <b>{personName(book.holderName)}</b> {t("বইটি আপনাকে দেবেন অথবা একবার ৩০ দিন সময় বাড়াতে পারবেন।", "will give you the book or can extend once by 30 days.")}</>
+            : <>{t("বিনামূল্যে সংগ্রহ করুন। বইটি হাতে পাওয়ার দিন থেকে", "Collect it for free. You can keep the book for")} <b>{t("৯০ দিন", "90 days")}</b> {t("আপনার কাছে রাখতে পারবেন।", "from the day you receive it.")}</>}
         </p>
         <button className="button button-clay" disabled={busy}
-          onClick={() => profile && run(() => requestBook(book, profile), held ? "অনুরোধ পাঠানো হয়েছে।" : "সংগ্রহের অনুরোধ পাঠানো হয়েছে! বইটি হস্তান্তরের জন্য শীঘ্রই আপনার সঙ্গে যোগাযোগ করা হবে।")}>
-          {busy ? "পাঠানো হচ্ছে…" : held ? "পড়ার অনুরোধ পাঠান" : "সংগ্রহ করুন"}
+          onClick={() => profile && run(() => requestBook(book, profile), held ? t("অনুরোধ পাঠানো হয়েছে।", "Request sent.") : t("সংগ্রহের অনুরোধ পাঠানো হয়েছে! বইটি হস্তান্তরের জন্য শীঘ্রই আপনার সঙ্গে যোগাযোগ করা হবে।", "Collect request sent! You'll be contacted soon to arrange the handover."))}>
+          {busy ? t("পাঠানো হচ্ছে…", "Sending…") : held ? t("পড়ার অনুরোধ পাঠান", "Send a read request") : t("সংগ্রহ করুন", "Collect")}
         </button>
       </>
     );
@@ -203,15 +206,15 @@ function ActionBox({ book }: { book: Book }) {
   return (
     <div className="nb-action-box">
       <div className="nb-row nb-row-between">
-        <h3>{held ? "বইটি এখন কোথায়" : "বইটি তাকে আছে"}</h3>
+        <h3>{held ? t("বইটি এখন কোথায়", "Where the book is now") : t("বইটি তাকে আছে", "On the shelf")}</h3>
         <span className="nb-small nb-muted">📍 {book.holderArea || "—"}</span>
       </div>
       <div className="nb-where">
         <span className="nb-where-icon">{held ? "📖" : "📚"}</span>
         <div>
-          <b>{book.holderName}</b>
+          <b>{personName(book.holderName)}</b>
           <div className="nb-small nb-muted">
-            {held ? <>{formatDate(book.holdSince)} থেকে পড়ছেন{book.extensions ? " · ৩০ দিন বাড়ানো হয়েছে" : ""}</> : "সংগ্রহের জন্য অপেক্ষায়"}
+            {held ? <>{t(`${formatDate(book.holdSince)} থেকে পড়ছেন`, `Reading since ${formatDate(book.holdSince)}`)}{book.extensions ? t(" · ৩০ দিন বাড়ানো হয়েছে", " · extended by 30 days") : ""}</> : t("সংগ্রহের জন্য অপেক্ষায়", "Waiting to be collected")}
           </div>
         </div>
       </div>
@@ -219,8 +222,8 @@ function ActionBox({ book }: { book: Book }) {
         <div>
           <div className="nb-progress"><span style={{ width: `${pct}%` }} /></div>
           <div className="nb-row nb-row-between nb-small nb-muted" style={{ marginTop: 6 }}>
-            <span>সময় শেষ: {formatDate(book.holdUntil)}</span>
-            <span>{left !== null && left > 0 ? `${bn(left)} দিন বাকি` : "সময় শেষ"}</span>
+            <span>{t("সময় শেষ:", "Due:")} {formatDate(book.holdUntil)}</span>
+            <span>{left !== null && left > 0 ? t(`${bn(left)} দিন বাকি`, `${left} days left`) : t("সময় শেষ", "Time is up")}</span>
           </div>
         </div>
       )}

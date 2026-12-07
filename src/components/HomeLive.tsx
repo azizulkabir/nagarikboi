@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "@/lib/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -14,6 +15,7 @@ import { useCategories } from "./ui";
 export function HomeSearch() {
   const router = useRouter();
   const [q, setQ] = useState("");
+  const { t } = useLang();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     router.push(q.trim() ? `/books?q=${encodeURIComponent(q.trim())}` : "/books");
@@ -22,9 +24,9 @@ export function HomeSearch() {
     <form className="nb-home-search" onSubmit={submit} role="search">
       <div className="nb-search nb-search-big">
         <SearchIcon />
-        <input className="nb-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="বইয়ের নাম, লেখক বা প্রকাশের সাল লিখুন…" aria-label="বই খুঁজুন" />
+        <input className="nb-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("বইয়ের নাম, লেখক বা প্রকাশের সাল লিখুন…", "Type a title, author or year…")} aria-label={t("বই খুঁজুন", "Find books")} />
       </div>
-      <button className="button button-clay" type="submit">খুঁজুন</button>
+      <button className="button button-clay" type="submit">{t("খুঁজুন", "Search")}</button>
     </form>
   );
 }
@@ -50,13 +52,14 @@ export function HomeStats() {
       journeys: list.reduce((n, b) => n + (b.timesCollected ?? 0), 0),
     };
   }, [books]);
+  const { t } = useLang();
   const show = (n: number) => (books === null ? "—" : bn(n));
   return (
-    <section className="nb-stats" aria-label="এক নজরে">
-      <div className="nb-stat"><b>{show(stats.total)}</b><span>মোট বই</span></div>
-      <div className="nb-stat"><b>{show(stats.available)}</b><span>এখনই সংগ্রহযোগ্য</span></div>
-      <div className="nb-stat"><b>{show(stats.reading)}</b><span>পাঠকের হাতে</span></div>
-      <div className="nb-stat"><b>{show(stats.journeys)}</b><span>বার হাতবদল</span></div>
+    <section className="nb-stats" aria-label={t("এক নজরে", "At a glance")}>
+      <div className="nb-stat"><b>{show(stats.total)}</b><span>{t("মোট বই", "Total books")}</span></div>
+      <div className="nb-stat"><b>{show(stats.available)}</b><span>{t("এখনই সংগ্রহযোগ্য", "Available now")}</span></div>
+      <div className="nb-stat"><b>{show(stats.reading)}</b><span>{t("পাঠকের হাতে", "With readers")}</span></div>
+      <div className="nb-stat"><b>{show(stats.journeys)}</b><span>{t("বার হাতবদল", "Handovers")}</span></div>
     </section>
   );
 }
@@ -64,6 +67,7 @@ export function HomeStats() {
 export function HomeLive() {
   const books = useBooks();
   const { categories } = useCategories();
+  const { t } = useLang();
   const latest = useMemo(
     () => [...(books ?? [])].sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0)).slice(0, 8),
     [books],
@@ -79,13 +83,13 @@ export function HomeLive() {
       {categories.length > 0 && (
         <section className="nb-section">
           <div className="section-heading">
-            <div><div className="section-kicker">ক্যাটাগরি অনুযায়ী</div><h2>যে বিষয়ে <em>পড়তে চান।</em></h2></div>
-            <Link className="text-link" href="/categories">সব ক্যাটাগরি <span>↗</span></Link>
+            <div><div className="section-kicker">{t("ক্যাটাগরি অনুযায়ী", "By category")}</div><h2>{t("যে বিষয়ে ", "Read what ")}<em>{t("পড়তে চান।", "you love.")}</em></h2></div>
+            <Link className="text-link" href="/categories">{t("সব ক্যাটাগরি", "All categories")} <span>↗</span></Link>
           </div>
           <div className="nb-cat-grid">
             {categories.slice(0, 8).map((c) => (
               <Link key={c.id} className="nb-cat-card" href={`/books?category=${c.id}`}>
-                <div><b>{c.name}</b><br /><span>{bn(counts.get(c.id) ?? 0)}টি বই</span></div>
+                <div><b>{c.name}</b><br /><span>{bn(counts.get(c.id) ?? 0)}{t("টি বই", " books")}</span></div>
                 <i>→</i>
               </Link>
             ))}
@@ -95,15 +99,15 @@ export function HomeLive() {
 
       <section className="nb-section">
         <div className="section-heading">
-          <div><div className="section-kicker">নতুন সংযোজন</div><h2>তাকে উঠেছে <em>নতুন বই।</em></h2></div>
-          <Link className="button button-primary" href="/books">সব বই দেখুন <ArrowIcon /></Link>
+          <div><div className="section-kicker">{t("নতুন সংযোজন", "Just added")}</div><h2>{t("তাকে উঠেছে ", "New on ")}<em>{t("নতুন বই।", "the shelf.")}</em></h2></div>
+          <Link className="button button-primary" href="/books">{t("সব বই দেখুন", "See all books")} <ArrowIcon /></Link>
         </div>
         {books === null ? (
           <div className="nb-books-grid">{Array.from({ length: 4 }, (_, i) => <div key={i} className="nb-book-card" style={{ height: 340, opacity: .5 }} />)}</div>
         ) : latest.length ? (
           <div className="nb-books-grid nb-fade-in">{latest.map((b) => <BookCard key={b.id} book={b} />)}</div>
         ) : (
-          <div className="nb-empty"><span className="nb-empty-icon">✳</span><h3>খুব শীঘ্রই বই যোগ হচ্ছে</h3><p className="nb-muted">আমাদের অ্যাডমিনরা প্রথম বইগুলো তাকে তুলছেন।</p></div>
+          <div className="nb-empty"><span className="nb-empty-icon">✳</span><h3>{t("খুব শীঘ্রই বই যোগ হচ্ছে", "Books are coming soon")}</h3><p className="nb-muted">{t("আমাদের অ্যাডমিনরা প্রথম বইগুলো তাকে তুলছেন।", "Our admins are putting the first books on the shelf.")}</p></div>
         )}
       </section>
     </>

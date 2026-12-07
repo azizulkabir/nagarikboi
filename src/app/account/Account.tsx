@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "@/lib/i18n";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -25,6 +26,7 @@ export function Account() {
 
 function Inner() {
   const { user, profile, isAdmin, logout } = useAuth();
+  const { t } = useLang();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -45,40 +47,40 @@ function Inner() {
 
   if (!user) return null;
   if (!profile) {
-    return <div className="nb-container nb-narrow"><Notice tone="warn">প্রোফাইল তৈরি হচ্ছে… কিছুক্ষণ পর পাতাটি আবার লোড করুন।</Notice></div>;
+    return <div className="nb-container nb-narrow"><Notice tone="warn">{t("প্রোফাইল তৈরি হচ্ছে… কিছুক্ষণ পর পাতাটি আবার লোড করুন।", "Your profile is being created… please reload the page in a moment.")}</Notice></div>;
   }
 
   const reading = holding.filter((b) => b.status === "with_reader");
   const pendingIn = incoming.filter((r) => r.status === "pending");
   const tabs: [Tab, string, number?][] = [
-    ["reading", "আমার কাছে থাকা বই", reading.length],
-    ["incoming", "আসা অনুরোধ", pendingIn.length],
-    ["outgoing", "আমার অনুরোধ"],
-    ["uploads", profile.isContributor ? "আমার আপলোড" : "কন্ট্রিবিউটর"],
-    ["profile", "প্রোফাইল"],
+    ["reading", t("আমার কাছে থাকা বই", "Books with me"), reading.length],
+    ["incoming", t("আসা অনুরোধ", "Incoming requests"), pendingIn.length],
+    ["outgoing", t("আমার অনুরোধ", "My requests")],
+    ["uploads", profile.isContributor ? t("আমার আপলোড", "My uploads") : t("কন্ট্রিবিউটর", "Contributor")],
+    ["profile", t("প্রোফাইল", "Profile")],
   ];
 
   return (
     <div className="nb-container">
       <div className="nb-row nb-row-between" style={{ alignItems: "flex-end", marginBottom: 26 }}>
         <div>
-          <div className="section-kicker"><span className="eyebrow-line" /> আমার অ্যাকাউন্ট</div>
+          <div className="section-kicker"><span className="eyebrow-line" /> {t("আমার অ্যাকাউন্ট", "My account")}</div>
           <h1 style={{ margin: "12px 0 4px", fontSize: 38 }}>{profile.name}</h1>
           <div className="nb-row nb-small nb-muted">
             <span>{profile.email}</span>
-            {profile.isContributor && <span className="nb-pill">কন্ট্রিবিউটর @{profile.contributorUsername}</span>}
-            {isAdmin && <span className="nb-pill nb-pill-dark">{profile.role === "superadmin" ? "সুপার অ্যাডমিন" : "অ্যাডমিন"}</span>}
+            {profile.isContributor && <span className="nb-pill">{t("কন্ট্রিবিউটর", "Contributor")} @{profile.contributorUsername}</span>}
+            {isAdmin && <span className="nb-pill nb-pill-dark">{profile.role === "superadmin" ? t("সুপার অ্যাডমিন", "Super admin") : t("অ্যাডমিন", "Admin")}</span>}
           </div>
         </div>
         <div className="nb-row">
-          {isAdmin && <Link className="button button-primary button-sm" href="/admin">অ্যাডমিন প্যানেল</Link>}
-          <button className="button button-ghost button-sm" onClick={() => logout().then(() => router.push("/"))}>লগআউট</button>
+          {isAdmin && <Link className="button button-primary button-sm" href="/admin">{t("অ্যাডমিন প্যানেল", "Admin panel")}</Link>}
+          <button className="button button-ghost button-sm" onClick={() => logout().then(() => router.push("/"))}>{t("লগআউট", "Log out")}</button>
         </div>
       </div>
 
       {!profileComplete(profile) && tab !== "profile" && (
         <div style={{ marginBottom: 20 }}>
-          <Notice tone="warn">বই সংগ্রহ করতে প্রোফাইলে মোবাইল নম্বর, জেলা ও এলাকা যোগ করুন। <button className="text-link" style={{ background: "none", border: 0, cursor: "pointer", fontFamily: "inherit" }} onClick={() => setTab("profile")}>এখনই যোগ করুন →</button></Notice>
+          <Notice tone="warn">{t("বই সংগ্রহ করতে প্রোফাইলে মোবাইল নম্বর, জেলা ও এলাকা যোগ করুন।", "To collect books, add your mobile number, district and area to your profile.")} <button className="text-link" style={{ background: "none", border: 0, cursor: "pointer", fontFamily: "inherit" }} onClick={() => setTab("profile")}>{t("এখনই যোগ করুন →", "Add now →")}</button></Notice>
         </div>
       )}
 
@@ -95,15 +97,15 @@ function Inner() {
         {tab === "incoming" && (
           incoming.length ? (
             <div className="nb-list">
-              <Notice tone="info">কেউ বই চাইলে বইটি তাঁর হাতে দিয়ে ‘হস্তান্তর করেছি’ চাপুন। পাঠকের কাছে থাকা বইয়ের ক্ষেত্রে একবার ‘আরও ৩০ দিন রাখুন’ বেছে নিতে পারেন।</Notice>
+              <Notice tone="info">{t("কেউ বই চাইলে বইটি তাঁর হাতে দিয়ে ‘হস্তান্তর করেছি’ চাপুন। পাঠকের কাছে থাকা বইয়ের ক্ষেত্রে একবার ‘আরও ৩০ দিন রাখুন’ বেছে নিতে পারেন।", "When someone asks for a book, give it to them and tap ‘I handed it over’. For a book you are reading, you can choose ‘Keep 30 more days’ once.")}</Notice>
               {incoming.map((r) => <RequestItem key={r.id} req={r} as="holder" />)}
             </div>
-          ) : <EmptyState title="কোনো অনুরোধ আসেনি">আপনার কাছে থাকা বই কেউ চাইলে এখানে দেখাবে।</EmptyState>
+          ) : <EmptyState title={t("কোনো অনুরোধ আসেনি", "No requests yet")}>{t("আপনার কাছে থাকা বই কেউ চাইলে এখানে দেখাবে।", "When someone asks for a book you have, it shows up here.")}</EmptyState>
         )}
         {tab === "outgoing" && (
           outgoing.length ? (
             <div className="nb-list">{outgoing.map((r) => <RequestItem key={r.id} req={r} as="requester" />)}</div>
-          ) : <EmptyState title="আপনি এখনো কোনো বই চাননি"><Link className="button button-primary" href="/books">বই খুঁজুন</Link></EmptyState>
+          ) : <EmptyState title={t("আপনি এখনো কোনো বই চাননি", "You haven't requested any books yet")}><Link className="button button-primary" href="/books">{t("বই খুঁজুন", "Find books")}</Link></EmptyState>
         )}
         {tab === "uploads" && <Uploads profile={profile} />}
         {tab === "profile" && <ProfileForm profile={profile} />}
@@ -113,8 +115,9 @@ function Inner() {
 }
 
 function Reading({ books }: { books: Book[] }) {
+  const { t } = useLang();
   if (!books.length) {
-    return <EmptyState title="এখন আপনার কাছে কোনো বই নেই"><p>পছন্দের বই খুঁজে সংগ্রহ করুন।</p><Link className="button button-primary" href="/books">বই খুঁজুন</Link></EmptyState>;
+    return <EmptyState title={t("এখন আপনার কাছে কোনো বই নেই", "You don't have any books right now")}><p>{t("পছন্দের বই খুঁজে সংগ্রহ করুন।", "Find a book you like and collect it.")}</p><Link className="button button-primary" href="/books">{t("বই খুঁজুন", "Find books")}</Link></EmptyState>;
   }
   return (
     <div className="nb-list">
@@ -125,12 +128,12 @@ function Reading({ books }: { books: Book[] }) {
             <div className="nb-list-thumb"><BookCover title={b.title} url={b.coverUrl} width={160} /></div>
             <div>
               <h4><Link href={`/book?id=${b.id}`}>{b.title}</Link></h4>
-              <p>{b.author} · {formatDate(b.holdSince)} থেকে আপনার কাছে</p>
+              <p>{b.author} · {t(`${formatDate(b.holdSince)} থেকে আপনার কাছে`, `with you since ${formatDate(b.holdSince)}`)}</p>
               <p>
                 {left !== null && left > 0
-                  ? <>আরও <b>{bn(left)} দিন</b> রাখতে পারবেন ({formatDate(b.holdUntil)} পর্যন্ত)</>
-                  : <>নির্ধারিত সময় শেষ — এখন অন্য পাঠক অনুরোধ করতে পারবেন</>}
-                {b.pendingRequestId && <> · <span className="nb-pill nb-pill-gold">{b.pendingRequesterName} অনুরোধ করেছেন</span></>}
+                  ? <>{t("আরও", "You can keep it")} <b>{bn(left)} {t("দিন", "more days")}</b> {t(`রাখতে পারবেন (${formatDate(b.holdUntil)} পর্যন্ত)`, `(until ${formatDate(b.holdUntil)})`)}</>
+                  : <>{t("নির্ধারিত সময় শেষ — এখন অন্য পাঠক অনুরোধ করতে পারবেন", "Your time is up — other readers can now request it")}</>}
+                {b.pendingRequestId && <> · <span className="nb-pill nb-pill-gold">{b.pendingRequesterName} {t("অনুরোধ করেছেন", "requested it")}</span></>}
               </p>
             </div>
           </div>
@@ -144,6 +147,7 @@ function Uploads({ profile }: { profile: UserProfile }) {
   const [books, setBooks] = useState<Book[]>([]);
   const [editing, setEditing] = useState<Book | null>(null);
   const [adding, setAdding] = useState(false);
+  const { t } = useLang();
 
   useEffect(() => {
     if (!profile.isContributor) return;
@@ -154,9 +158,9 @@ function Uploads({ profile }: { profile: UserProfile }) {
 
   if (!profile.isContributor) {
     return (
-      <EmptyState title="নিজের বই দিয়ে কন্ট্রিবিউটর হোন">
-        <p>কন্ট্রিবিউটর হলে নিজের লাইব্রেরির বই আপলোড করতে পারবেন এবং দেখতে পাবেন সেগুলো এখন কোথায় আছে।</p>
-        <Link className="button button-primary" href="/contribute">কন্ট্রিবিউটর হোন</Link>
+      <EmptyState title={t("নিজের বই দিয়ে কন্ট্রিবিউটর হোন", "Become a contributor with your own books")}>
+        <p>{t("কন্ট্রিবিউটর হলে নিজের লাইব্রেরির বই আপলোড করতে পারবেন এবং দেখতে পাবেন সেগুলো এখন কোথায় আছে।", "As a contributor you can upload books from your own library and see where they are now.")}</p>
+        <Link className="button button-primary" href="/contribute">{t("কন্ট্রিবিউটর হোন", "Become a contributor")}</Link>
       </EmptyState>
     );
   }
@@ -164,10 +168,10 @@ function Uploads({ profile }: { profile: UserProfile }) {
   if (adding || editing) {
     return (
       <div className="nb-card">
-        <div className="nb-card-title"><h2>{editing ? "বইয়ের তথ্য সম্পাদনা" : "নতুন বই আপলোড"}</h2></div>
+        <div className="nb-card-title"><h2>{editing ? t("বইয়ের তথ্য সম্পাদনা", "Edit book details") : t("নতুন বই আপলোড", "Upload a new book")}</h2></div>
         <BookForm
           initial={editing}
-          submitLabel={editing ? "পরিবর্তন সংরক্ষণ করুন" : "বই আপলোড করুন"}
+          submitLabel={editing ? t("পরিবর্তন সংরক্ষণ করুন", "Save changes") : t("বই আপলোড করুন", "Upload book")}
           onCancel={() => { setAdding(false); setEditing(null); }}
           onSave={async (input) => {
             if (editing) { await updateBook(editing.id, input); setEditing(null); }
@@ -182,35 +186,36 @@ function Uploads({ profile }: { profile: UserProfile }) {
   return (
     <div className="nb-stack">
       <div className="nb-row nb-row-between">
-        <p className="nb-muted" style={{ margin: 0 }}>আপনি {bn(books.length)}টি বই দিয়েছেন — এর মধ্যে {bn(out)}টি এখন অন্য পাঠকের কাছে।</p>
-        <button className="button button-primary" onClick={() => setAdding(true)}>+ নতুন বই আপলোড</button>
+        <p className="nb-muted" style={{ margin: 0 }}>{t(`আপনি ${bn(books.length)}টি বই দিয়েছেন — এর মধ্যে ${bn(out)}টি এখন অন্য পাঠকের কাছে।`, `You have shared ${books.length} books — ${out} of them are with other readers now.`)}</p>
+        <button className="button button-primary" onClick={() => setAdding(true)}>+ {t("নতুন বই আপলোড", "Upload a new book")}</button>
       </div>
       {books.length ? (
         <div className="nb-table-wrap">
           <table className="nb-table">
-            <thead><tr><th>বই</th><th>এখন কার কাছে</th><th>কোথায়</th><th>সময়</th><th>হাতবদল</th><th></th></tr></thead>
+            <thead><tr><th>{t("বই", "Book")}</th><th>{t("এখন কার কাছে", "Who has it")}</th><th>{t("কোথায়", "Where")}</th><th>{t("সময়", "Until")}</th><th>{t("হাতবদল", "Handovers")}</th><th></th></tr></thead>
             <tbody>
               {books.map((b) => (
                 <tr key={b.id}>
                   <td><div className="nb-cell-book"><div className="nb-mini-cover"><BookCover title={b.title} url={b.coverUrl} width={80} /></div><div><Link href={`/book?id=${b.id}`}><b>{b.title}</b></Link><div className="nb-small nb-muted">{b.author}</div></div></div></td>
-                  <td>{b.holderId === profile.uid ? <span className="nb-pill">আমার কাছে</span> : b.holderName}</td>
+                  <td>{b.holderId === profile.uid ? <span className="nb-pill">{t("আমার কাছে", "With me")}</span> : b.holderName}</td>
                   <td>{b.holderArea || "—"}</td>
-                  <td className="nb-small">{b.status === "with_reader" ? <>{formatDate(b.holdUntil)} পর্যন্ত</> : "তাকে আছে"}</td>
-                  <td>{bn(b.timesCollected ?? 0)} বার</td>
-                  <td><button className="button button-ghost button-sm" onClick={() => setEditing(b)}>সম্পাদনা</button></td>
+                  <td className="nb-small">{b.status === "with_reader" ? t(`${formatDate(b.holdUntil)} পর্যন্ত`, `until ${formatDate(b.holdUntil)}`) : t("তাকে আছে", "On the shelf")}</td>
+                  <td>{bn(b.timesCollected ?? 0)}{t(" বার", "×")}</td>
+                  <td><button className="button button-ghost button-sm" onClick={() => setEditing(b)}>{t("সম্পাদনা", "Edit")}</button></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       ) : (
-        <EmptyState title="এখনো কোনো বই আপলোড করেননি">প্রথম বইটি যোগ করে শুরু করুন।</EmptyState>
+        <EmptyState title={t("এখনো কোনো বই আপলোড করেননি", "You haven't uploaded any books yet")}>{t("প্রথম বইটি যোগ করে শুরু করুন।", "Start by adding your first book.")}</EmptyState>
       )}
     </div>
   );
 }
 
 function ProfileForm({ profile }: { profile: UserProfile }) {
+  const { t } = useLang();
   const [form, setForm] = useState({
     name: profile.name, phone: profile.phone, district: profile.district, area: profile.area, address: profile.address,
   });
@@ -224,7 +229,7 @@ function ProfileForm({ profile }: { profile: UserProfile }) {
     setMsg(null);
     try {
       await updateProfile(profile.uid, form);
-      setMsg({ tone: "ok", text: "প্রোফাইল সংরক্ষণ করা হয়েছে।" });
+      setMsg({ tone: "ok", text: t("প্রোফাইল সংরক্ষণ করা হয়েছে।", "Profile saved.") });
     } catch (err) {
       setMsg({ tone: "error", text: errorMessage(err) });
     } finally {
@@ -235,16 +240,16 @@ function ProfileForm({ profile }: { profile: UserProfile }) {
   return (
     <form className="nb-card nb-form" style={{ maxWidth: 760 }} onSubmit={submit}>
       <div className="nb-grid-2">
-        <Field label="নাম *"><input className="nb-input" value={form.name} onChange={set("name")} required maxLength={100} /></Field>
-        <Field label="মোবাইল নম্বর *" hint="শুধু বই হস্তান্তরের জন্য অপর পাঠক দেখতে পাবেন।"><input className="nb-input" value={form.phone} onChange={set("phone")} required maxLength={30} inputMode="tel" /></Field>
-        <Field label="জেলা *"><input className="nb-input" value={form.district} onChange={set("district")} required maxLength={80} placeholder="যেমন ঢাকা" /></Field>
-        <Field label="এলাকা / থানা *" hint="বইটি কোথায় আছে — সবাই এই এলাকাটুকু দেখবেন।"><input className="nb-input" value={form.area} onChange={set("area")} required maxLength={120} placeholder="যেমন মিরপুর" /></Field>
+        <Field label={t("নাম *", "Name *")}><input className="nb-input" value={form.name} onChange={set("name")} required maxLength={100} /></Field>
+        <Field label={t("মোবাইল নম্বর *", "Mobile number *")} hint={t("শুধু বই হস্তান্তরের জন্য অপর পাঠক দেখতে পাবেন।", "Only shown to the other reader, to arrange a handover.")}><input className="nb-input" value={form.phone} onChange={set("phone")} required maxLength={30} inputMode="tel" /></Field>
+        <Field label={t("জেলা *", "District *")}><input className="nb-input" value={form.district} onChange={set("district")} required maxLength={80} placeholder={t("যেমন ঢাকা", "e.g. Dhaka")} /></Field>
+        <Field label={t("এলাকা / থানা *", "Area / thana *")} hint={t("বইটি কোথায় আছে — সবাই এই এলাকাটুকু দেখবেন।", "Everyone sees this area as where the book is.")}><input className="nb-input" value={form.area} onChange={set("area")} required maxLength={120} placeholder={t("যেমন মিরপুর", "e.g. Mirpur")} /></Field>
       </div>
-      <Field label="পূর্ণ ঠিকানা" hint="ঐচ্ছিক। কাউকে দেখানো হয় না।"><textarea className="nb-textarea" style={{ minHeight: 80 }} value={form.address} onChange={set("address")} maxLength={300} /></Field>
+      <Field label={t("পূর্ণ ঠিকানা", "Full address")} hint={t("ঐচ্ছিক। কাউকে দেখানো হয় না।", "Optional. Never shown to anyone.")}><textarea className="nb-textarea" style={{ minHeight: 80 }} value={form.address} onChange={set("address")} maxLength={300} /></Field>
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       <div className="nb-row">
-        <button className="button button-primary" disabled={busy}>{busy ? "সংরক্ষণ হচ্ছে…" : "প্রোফাইল সংরক্ষণ"}</button>
-        <span className="nb-small nb-muted">বর্তমান এলাকা: {areaLabel(profile) || "—"}</span>
+        <button className="button button-primary" disabled={busy}>{busy ? t("সংরক্ষণ হচ্ছে…", "Saving…") : t("প্রোফাইল সংরক্ষণ", "Save profile")}</button>
+        <span className="nb-small nb-muted">{t("বর্তমান এলাকা:", "Current area:")} {areaLabel(profile) || "—"}</span>
       </div>
     </form>
   );

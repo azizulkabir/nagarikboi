@@ -8,6 +8,7 @@ import {
 import { auth, db } from "./firebase";
 import { EXTEND_DAYS, HOLD_DAYS, MAX_EXTENSIONS, cloudinaryConfig } from "./config";
 import { buildSearchText, normalise } from "./format";
+import { tr } from "./i18n";
 import type { Book, Category, Contributor, ReadRequest, Role, UserProfile } from "./types";
 
 const DAY = 86_400_000;
@@ -68,13 +69,13 @@ export function areaLabel(p: Pick<UserProfile, "area" | "district">): string {
 export async function becomeContributor(profile: UserProfile, rawUsername: string) {
   const username = normalise(rawUsername).replace(/[^a-z0-9_]/g, "");
   if (username.length < 3 || username.length > 30) {
-    throw new Error("ইউজারনেম ৩–৩০ অক্ষরের হতে হবে (ইংরেজি ছোট হাতের অক্ষর, সংখ্যা বা _)।");
+    throw new Error(tr("ইউজারনেম ৩–৩০ অক্ষরের হতে হবে (ইংরেজি ছোট হাতের অক্ষর, সংখ্যা বা _)।", "Username must be 3–30 characters (lowercase English letters, numbers or _)."));
   }
   const userRef = profileRef(profile.uid);
   const nameRef = doc(db(), "contributors", username);
   await runTransaction(db(), async (tx) => {
     const existing = await tx.get(nameRef);
-    if (existing.exists()) throw new Error("এই ইউজারনেমটি আগেই নেওয়া হয়েছে। অন্য একটি দিন।");
+    if (existing.exists()) throw new Error(tr("এই ইউজারনেমটি আগেই নেওয়া হয়েছে। অন্য একটি দিন।", "That username is taken. Please choose another."));
     tx.set(nameRef, {
       username,
       uid: profile.uid,
@@ -272,13 +273,13 @@ export async function requestBook(book: Book, me: UserProfile) {
   const reqRef = doc(collection(db(), "requests"));
   await runTransaction(db(), async (tx) => {
     const snap = await tx.get(bookRef);
-    if (!snap.exists()) throw new Error("বইটি খুঁজে পাওয়া যায়নি।");
+    if (!snap.exists()) throw new Error(tr("বইটি খুঁজে পাওয়া যায়নি।", "Book not found."));
     const cur = snap.data() as Book;
-    if (cur.hidden) throw new Error("বইটি এখন পাওয়া যাচ্ছে না।");
-    if (cur.holderId === me.uid) throw new Error("বইটি আপনার কাছেই আছে।");
-    if (cur.pendingRequestId) throw new Error("এই বইয়ের জন্য অন্য একজনের অনুরোধ অপেক্ষায় আছে।");
+    if (cur.hidden) throw new Error(tr("বইটি এখন পাওয়া যাচ্ছে না।", "This book is not available right now."));
+    if (cur.holderId === me.uid) throw new Error(tr("বইটি আপনার কাছেই আছে।", "You already have this book."));
+    if (cur.pendingRequestId) throw new Error(tr("এই বইয়ের জন্য অন্য একজনের অনুরোধ অপেক্ষায় আছে।", "Someone else's request for this book is already waiting."));
     if (cur.status === "with_reader" && (!cur.holdUntil || cur.holdUntil.toMillis() > Date.now())) {
-      throw new Error("বর্তমান পাঠকের নির্ধারিত সময় এখনো শেষ হয়নি।");
+      throw new Error(tr("বর্তমান পাঠকের নির্ধারিত সময় এখনো শেষ হয়নি।", "The current reader's time with this book has not ended yet."));
     }
     tx.set(reqRef, {
       bookId: book.id,
@@ -313,7 +314,7 @@ export async function declineRequest(req: ReadRequest) {
     const snap = await tx.get(bookRef);
     const book = snap.data() as Book | undefined;
     if (book && book.status !== "available") {
-      throw new Error("পাঠকের কাছে থাকা বইয়ের অনুরোধ ফিরিয়ে দেওয়া যায় না — বইটি দিন অথবা সময় বাড়ান।");
+      throw new Error(tr("পাঠকের কাছে থাকা বইয়ের অনুরোধ ফিরিয়ে দেওয়া যায় না — বইটি দিন অথবা সময় বাড়ান।", "A request for a book with a reader can't be declined — hand it over or extend your time."));
     }
     tx.update(reqRef, { status: "declined", respondedAt: serverTimestamp() });
     if (book && book.pendingRequestId === req.id) {
@@ -329,7 +330,7 @@ export async function handOver(req: ReadRequest) {
   await runTransaction(db(), async (tx) => {
     const snap = await tx.get(bookRef);
     const book = snap.data() as Book | undefined;
-    if (!book || book.pendingRequestId !== req.id) throw new Error("এই অনুরোধটি আর সক্রিয় নেই।");
+    if (!book || book.pendingRequestId !== req.id) throw new Error(tr("এই অনুরোধটি আর সক্রিয় নেই।", "This request is no longer active."));
     tx.update(bookRef, {
       status: "with_reader",
       holderId: req.requesterId,
@@ -356,10 +357,10 @@ export async function extendHold(req: ReadRequest) {
   await runTransaction(db(), async (tx) => {
     const snap = await tx.get(bookRef);
     const book = snap.data() as Book | undefined;
-    if (!book || book.pendingRequestId !== req.id) throw new Error("এই অনুরোধটি আর সক্রিয় নেই।");
-    if (book.status !== "with_reader") throw new Error("শুধু পাঠকের কাছে থাকা বইয়ের সময় বাড়ানো যায়।");
+    if (!book || book.pendingRequestId !== req.id) throw new Error(tr("এই অনুরোধটি আর সক্রিয় নেই।", "This request is no longer active."));
+    if (book.status !== "with_reader") throw new Error(tr("শুধু পাঠকের কাছে থাকা বইয়ের সময় বাড়ানো যায়।", "Only a book with a reader can be extended."));
     if ((book.extensions ?? 0) >= MAX_EXTENSIONS) {
-      throw new Error("সময় আগেই একবার বাড়ানো হয়েছে। এবার বইটি পরের পাঠককে দিতে হবে।");
+      throw new Error(tr("সময় আগেই একবার বাড়ানো হয়েছে। এবার বইটি পরের পাঠককে দিতে হবে।", "The time was already extended once. Please pass the book to the next reader."));
     }
     tx.update(bookRef, {
       holdUntil: Timestamp.fromMillis(Date.now() + EXTEND_DAYS * DAY),
@@ -439,14 +440,14 @@ async function shrinkImage(file: File, max = 900): Promise<Blob> {
   const webp = await toBlob("image/webp");
   if (webp && webp.type === "image/webp") return webp;
   const jpeg = await toBlob("image/jpeg");
-  if (!jpeg) throw new Error("ছবিটি প্রসেস করা যায়নি।");
+  if (!jpeg) throw new Error(tr("ছবিটি প্রসেস করা যায়নি।", "Could not process the image."));
   return jpeg;
 }
 
 export async function uploadCover(file: File): Promise<string> {
-  if (!file.type.startsWith("image/")) throw new Error("শুধু ছবি আপলোড করা যাবে।");
-  if (file.size > 15 * 1024 * 1024) throw new Error("ছবির সাইজ ১৫ MB-এর কম হতে হবে।");
-  if (!auth().currentUser) throw new Error("ছবি আপলোড করতে লগইন করুন।");
+  if (!file.type.startsWith("image/")) throw new Error(tr("শুধু ছবি আপলোড করা যাবে।", "Only images can be uploaded."));
+  if (file.size > 15 * 1024 * 1024) throw new Error(tr("ছবির সাইজ ১৫ MB-এর কম হতে হবে।", "The image must be smaller than 15 MB."));
+  if (!auth().currentUser) throw new Error(tr("ছবি আপলোড করতে লগইন করুন।", "Please log in to upload images."));
   const blob = await shrinkImage(file);
   const body = new FormData();
   body.append("file", blob, blob.type === "image/webp" ? "cover.webp" : "cover.jpg");
@@ -457,7 +458,7 @@ export async function uploadCover(file: File): Promise<string> {
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok || typeof json.secure_url !== "string") {
-    throw new Error(json?.error?.message ?? "ছবি আপলোড করা যায়নি।");
+    throw new Error(json?.error?.message ?? tr("ছবি আপলোড করা যায়নি।", "Could not upload the image."));
   }
   return json.secure_url as string;
 }

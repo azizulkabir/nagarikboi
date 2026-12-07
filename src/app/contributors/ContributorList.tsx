@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
@@ -10,6 +11,7 @@ import type { Book, Contributor } from "@/lib/types";
 
 export function ContributorList() {
   const { configured } = useAuth();
+  const { t } = useLang();
   const [people, setPeople] = useState<Contributor[] | null>(null);
   const [books, setBooks] = useState<Book[]>([]);
   useEffect(() => {
@@ -27,9 +29,9 @@ export function ContributorList() {
   if (people === null) return <Spinner />;
   if (!people.length) {
     return (
-      <EmptyState title="প্রথম কন্ট্রিবিউটর হোন">
-        <p>আপনার বই দিয়ে কমিউনিটির শুরুটা আপনিই করুন।</p>
-        <Link className="button button-primary" href="/contribute">কন্ট্রিবিউটর হোন</Link>
+      <EmptyState title={t("প্রথম কন্ট্রিবিউটর হোন", "Be the first contributor")}>
+        <p>{t("আপনার বই দিয়ে কমিউনিটির শুরুটা আপনিই করুন।", "Get the community started with your books.")}</p>
+        <Link className="button button-primary" href="/contribute">{t("কন্ট্রিবিউটর হোন", "Become a contributor")}</Link>
       </EmptyState>
     );
   }
@@ -42,7 +44,7 @@ export function ContributorList() {
             <div>
               <b>{p.name}</b><br />
               <span>@{p.username}{p.area ? ` · ${p.area}` : ""}</span><br />
-              <span>{bn(counts.get(p.uid) ?? 0)}টি বই দিয়েছেন</span>
+              <span>{t(`${bn(counts.get(p.uid) ?? 0)}টি বই দিয়েছেন`, `${counts.get(p.uid) ?? 0} books shared`)}</span>
             </div>
             <i>✳</i>
           </div>
