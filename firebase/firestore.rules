@@ -1,0 +1,241 @@
+rules_version = '2';
+
+// Nagarik Boi — Firestore security rules.
+// Lending rules (keep in sync with src/lib/config.ts):
+//   HOLD_DAYS = 90, EXTEND_DAYS = 30, MAX_EXTENSIONS = 1
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function userDoc(id) { return /databases/$(database)/documents/users/$(id); }
+    function bookDoc(id) { return /databases/$(database)/documents/books/$(id); }
+    function requestDoc(id) { return /databases/$(database)/documents/requests/$(id); }
+    function me() { return get(userDoc(uid())).data; }
+    function hasProfile() { return signedIn() && exists(userDoc(uid())); }
+    function isAdmin() { return hasProfile() && me().role in ['admin', 'superadmin']; }
+    function isSuper() { return hasProfile() && me().role == 'superadmin'; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function days(n) { return duration.value(n, 'd'); }
+
+    /* ----------------------------- users ----------------------------- */
+    match /users/{userId} {
+      allow read: if (signedIn() && uid() == userId) || isAdmin();
+
+      allow create: if signedIn() && uid() == userId
+        && request.resource.data.keys().hasOnly([
+          'uid', 'name', 'email', 'phone', 'district', 'area', 'address', 'role',
+          'isContributor', 'contributorUsername', 'createdAt', 'updatedAt'])
+        && request.resource.data.uid == userId
+        && str(request.resource.data.name, 100)
+        && request.resource.data.role == 'member'
+        && request.resource.data.isContributor == false
+        && request.resource.data.contributorUsername == '';
+
+      allow update: if signedIn() && (
+        // Own contact details.
+        (uid() == userId
+          && changed().hasOnly(['name', 'phone', 'district', 'area', 'address', 'updatedAt'])
+          && str(request.resource.data.name, 100)
+          && str(request.resource.data.phone, 30)
+          && str(request.resource.data.district, 80)
+          && str(request.resource.data.area, 120)
+          && str(request.resource.data.address, 300))
+        ||
+        // Becoming a contributor, together with claiming a unique username.
+        (uid() == userId
+          && resource.data.isContributor == false
+          && changed().hasOnly(['isContributor', 'contributorUsername', 'updatedAt'])
+          && request.resource.data.isContributor == true
+          && getAfter(/databases/$(database)/documents/contributors/$(request.resource.data.contributorUsername)).data.uid == userId)
+        ||
+        // One-time super-admin claim, only while nobody holds the role.
+        (uid() == userId
+          && changed().hasOnly(['role', 'updatedAt'])
+          && request.resource.data.role == 'superadmin'
+          && !exists(/databases/$(database)/documents/config/superadmin)
+          && getAfter(/databases/$(database)/documents/config/superadmin).data.uid == userId)
+        ||
+        // Super admin promotes / demotes other members.
+        (isSuper() && uid() != userId
+          && resource.data.role != 'superadmin'
+          && changed().hasOnly(['role', 'updatedAt'])
+          && request.resource.data.role in ['member', 'admin'])
+      );
+      allow delete: if false;
+    }
+
+    match /config/superadmin {
+      allow read: if true;
+      // The one-time claim needs the setup code given to the site owner;
+      // only its SHA-256 hash is stored here.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'claimedAt', 'code'])
+        && request.resource.data.code is string
+        && hashing.sha256(request.resource.data.code).toHexString().lower() == '897586b2b691d8a8905516a0af03a63bd335ae7c04598ad60895aa0c7be00d39'
+        && request.resource.data.uid == uid()
+        && getAfter(userDoc(uid())).data.role == 'superadmin';
+      allow update, delete: if false;
+    }
+
+    /* -------------------------- contributors ------------------------- */
+    match /contributors/{username} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['username', 'uid', 'name', 'area', 'createdAt'])
+        && request.resource.data.username == username
+        && username.matches('^[a-z0-9_]{3,30}$')
+        && request.resource.data.uid == uid()
+        && str(request.resource.data.name, 100)
+        && str(request.resource.data.area, 200);
+      allow update: if signedIn() && resource.data.uid == uid()
+        && changed().hasOnly(['name', 'area']);
+      allow delete: if isAdmin();
+    }
+
+    /* --------------------------- categories -------------------------- */
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    /* ----------------------------- books ----------------------------- */
+    function bookMeta() {
+      return ['title', 'author', 'categoryId', 'categoryName', 'publishedYear', 'publisher',
+              'language', 'pages', 'isbn', 'description', 'coverUrl', 'searchText', 'updatedAt'];
+    }
+    function pendingKeys() {
+      return ['pendingRequestId', 'pendingRequesterId', 'pendingRequesterName', 'updatedAt'];
+    }
+    function validMeta(d) {
+      return str(d.title, 200) && d.title.size() > 0
+        && str(d.author, 200) && d.author.size() > 0
+        && str(d.description, 3000)
+        && str(d.coverUrl, 1000)
+        && (d.publishedYear == null || d.publishedYear is int);
+    }
+
+    match /books/{bookId} {
+      allow read: if resource.data.hidden == false
+        || isAdmin()
+        || (signedIn() && (resource.data.ownerId == uid() || resource.data.holderId == uid()));
+
+      allow create: if signedIn()
+        && validMeta(request.resource.data)
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.holderId == uid()
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.status == 'available'
+        && request.resource.data.hidden == false
+        && request.resource.data.pendingRequestId == ''
+        && request.resource.data.extensions == 0
+        && request.resource.data.timesCollected == 0
+        && (
+          (request.resource.data.ownerType == 'library' && isAdmin())
+          || (request.resource.data.ownerType == 'contributor'
+              && hasProfile() && me().isContributor == true
+              && request.resource.data.ownerUsername == me().contributorUsername)
+        );
+
+      allow update: if signedIn() && (
+        // Admins manage every book.
+        isAdmin()
+        ||
+        // A contributor edits the details of their own book.
+        (resource.data.ownerId == uid()
+          && changed().hasOnly(bookMeta().concat(['hidden']))
+          && validMeta(request.resource.data))
+        ||
+        // A member places a request ("সংগ্রহ করুন").
+        (changed().hasOnly(pendingKeys())
+          && resource.data.hidden == false
+          && resource.data.pendingRequestId == ''
+          && resource.data.holderId != uid()
+          && request.resource.data.pendingRequesterId == uid()
+          && (resource.data.status == 'available' || resource.data.holdUntil <= request.time)
+          && getAfter(requestDoc(request.resource.data.pendingRequestId)).data.requesterId == uid()
+          && getAfter(requestDoc(request.resource.data.pendingRequestId)).data.bookId == bookId
+          && getAfter(requestDoc(request.resource.data.pendingRequestId)).data.status == 'pending')
+        ||
+        // Request withdrawn by the requester, or declined by the keeper.
+        (changed().hasOnly(pendingKeys())
+          && resource.data.pendingRequestId != ''
+          && request.resource.data.pendingRequestId == ''
+          && (resource.data.pendingRequesterId == uid() || resource.data.holderId == uid())
+          && getAfter(requestDoc(resource.data.pendingRequestId)).data.status in ['cancelled', 'declined'])
+        ||
+        // Keeper hands the book to the requester: a new 90-day period starts.
+        (resource.data.holderId == uid()
+          && resource.data.pendingRequestId != ''
+          && changed().hasOnly(pendingKeys().concat(['status', 'holderId', 'holderName', 'holderArea',
+               'holdSince', 'holdUntil', 'extensions', 'timesCollected']))
+          && request.resource.data.status == 'with_reader'
+          && request.resource.data.holderId == resource.data.pendingRequesterId
+          && request.resource.data.pendingRequestId == ''
+          && request.resource.data.extensions == 0
+          && request.resource.data.holdSince == request.time
+          && request.resource.data.holdUntil > request.time + days(89)
+          && request.resource.data.holdUntil < request.time + days(91)
+          && request.resource.data.timesCollected == resource.data.timesCollected + 1
+          && getAfter(requestDoc(resource.data.pendingRequestId)).data.status == 'handed_over')
+        ||
+        // Current reader keeps the book 30 more days instead (once).
+        (resource.data.holderId == uid()
+          && resource.data.status == 'with_reader'
+          && resource.data.pendingRequestId != ''
+          && resource.data.extensions < 1
+          && changed().hasOnly(pendingKeys().concat(['holdUntil', 'extensions']))
+          && request.resource.data.extensions == resource.data.extensions + 1
+          && request.resource.data.pendingRequestId == ''
+          && request.resource.data.holdUntil > request.time + days(29)
+          && request.resource.data.holdUntil < request.time + days(31)
+          && getAfter(requestDoc(resource.data.pendingRequestId)).data.status == 'extended')
+      );
+
+      allow delete: if isAdmin();
+
+      match /history/{entryId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['type', 'userId', 'userName', 'area', 'at'])
+          && request.resource.data.type in ['collected', 'requested', 'handed_over', 'extended']
+          && str(request.resource.data.userName, 100)
+          && request.resource.data.at == request.time
+          && existsAfter(bookDoc(bookId));
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+
+    /* ---------------------------- requests --------------------------- */
+    match /requests/{requestId} {
+      allow read: if signedIn() && (
+        resource.data.requesterId == uid() || resource.data.holderId == uid() || isAdmin());
+
+      allow create: if signedIn()
+        && request.resource.data.requesterId == uid()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && str(request.resource.data.requesterName, 100)
+        && str(request.resource.data.requesterPhone, 30)
+        && getAfter(bookDoc(request.resource.data.bookId)).data.pendingRequestId == requestId
+        && get(bookDoc(request.resource.data.bookId)).data.holderId == request.resource.data.holderId;
+
+      allow update: if signedIn()
+        && resource.data.status == 'pending'
+        && changed().hasOnly(['status', 'respondedAt'])
+        && request.resource.data.respondedAt == request.time
+        && (
+          (resource.data.requesterId == uid() && request.resource.data.status == 'cancelled')
+          || ((resource.data.holderId == uid() || isAdmin())
+              && request.resource.data.status in ['declined', 'handed_over', 'extended'])
+        );
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

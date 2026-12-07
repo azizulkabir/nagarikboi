@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Hind_Siliguri } from "next/font/google";
+import { AuthProvider } from "@/components/AuthProvider";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
+import "./ui.css";
 
 const hindSiliguri = Hind_Siliguri({
   variable: "--font-hind-siliguri",
@@ -9,16 +14,27 @@ const hindSiliguri = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
-  title: "নাগরিক বই | Nagarik Boi — বই ভাগ করে পড়ার কমিউনিটি",
+  title: {
+    default: "নাগরিক বই | Nagarik Boi — বই ভাগ করে পড়ার কমিউনিটি",
+    template: "%s | নাগরিক বই",
+  },
   description:
-    "নাগরিক বই — পাঠক থেকে পাঠকের কাছে বই পৌঁছে দেওয়ার এক উন্মুক্ত কমিউনিটি। বই ভাগ করে পড়ুন, নতুন পাঠকের সঙ্গে পরিচিত হোন।",
+    "নাগরিক বই — বিনামূল্যে বই সংগ্রহ করে পড়ুন, পড়া শেষে পরের পাঠকের হাতে তুলে দিন। ক্যাটাগরি, লেখক, বইয়ের নাম বা প্রকাশের সাল দিয়ে বই খুঁজুন।",
   metadataBase: new URL("https://nagarikboi.com"),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="bn" className={`${hindSiliguri.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AuthProvider>
+          <Suspense fallback={<div className="nb-header nb-header-skeleton" />}>
+            <SiteHeader />
+          </Suspense>
+          <div className="nb-main">{children}</div>
+          <SiteFooter />
+        </AuthProvider>
+      </body>
     </html>
   );
 }
