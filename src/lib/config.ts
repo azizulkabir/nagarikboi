@@ -1,7 +1,6 @@
 // Public client configuration. These values are not secrets: the Firebase web
-// config is designed to be shipped to the browser. Data access is controlled by
-// firebase/firestore.rules; cover uploads go to the Cloudflare Worker in
-// cloudflare/covers-worker.js, which checks the user's Firebase ID token.
+// config and a Cloudinary *unsigned* upload preset are designed to be shipped
+// to the browser. Data access is controlled by firebase/firestore.rules.
 export const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "AIzaSyCB9YFlwkK__0RyvdakBGbQ9Mlr3avbOjU",
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? "nagarikboi.firebaseapp.com",
@@ -11,9 +10,11 @@ export const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID ?? "1:794763188186:web:26bcb3b5822b7c52e252e3",
 };
 
-/** Cloudflare Worker that stores book covers in R2 (cloudflare/covers-worker.js). */
-export const COVER_UPLOAD_URL =
-  process.env.NEXT_PUBLIC_COVER_UPLOAD_URL ?? "https://nagarikboi-covers.REPLACE.workers.dev";
+/** Cloudinary account and unsigned upload preset used for book covers. */
+export const cloudinaryConfig = {
+  cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? "c3kh8vgk",
+  uploadPreset: process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET ?? "nagarikboi_covers",
+};
 
 /** Library lending rules, in days. Keep in sync with firestore.rules. */
 export const HOLD_DAYS = 90;

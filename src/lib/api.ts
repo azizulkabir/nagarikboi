@@ -6,7 +6,7 @@ import {
   type DocumentData, type QueryConstraint, type Unsubscribe,
 } from "firebase/firestore";
 import { auth, db } from "./firebase";
-import { COVER_UPLOAD_URL, EXTEND_DAYS, HOLD_DAYS, MAX_EXTENSIONS } from "./config";
+import { EXTEND_DAYS, HOLD_DAYS, MAX_EXTENSIONS, cloudinaryConfig } from "./config";
 import { buildSearchText, normalise } from "./format";
 import type { Book, Category, Contributor, ReadRequest, Role, UserProfile } from "./types";
 
@@ -423,7 +423,7 @@ export async function bookHistory(bookId: string): Promise<HistoryEntry[]> {
   return snap.docs.map((d) => withId<HistoryEntry>(d.id, d.data()));
 }
 
-/* --------------------------- Cover images (R2) ------------------------ */
+/* ------------------------ Cover images (Cloudinary) ------------------- */
 
 /** Shrinks a photo to at most `max` px on the long side and re-encodes it as WebP/JPEG. */
 async function shrinkImage(file: File, max = 900): Promise<Blob> {
@@ -446,22 +446,24 @@ async function shrinkImage(file: File, max = 900): Promise<Blob> {
 export async function uploadCover(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("শুধু ছবি আপলোড করা যাবে।");
   if (file.size > 15 * 1024 * 1024) throw new Error("ছবির সাইজ ১৫ MB-এর কম হতে হবে।");
-  const user = auth().currentUser;
-  if (!user) throw new Error("ছবি আপলোড করতে লগইন করুন।");
+  if (!auth().currentUser) throw new Error("ছবি আপলোড করতে লগইন করুন।");
   const blob = await shrinkImage(file);
-  const res = await fetch(`${COVER_UPLOAD_URL}/upload`, {
+  const body = new FormData();
+  body.append("file", blob, blob.type === "image/webp" ? "cover.webp" : "cover.jpg");
+  body.append("upload_preset", cloudinaryConfig.uploadPreset);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/image/upload`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${await user.getIdToken()}`, "Content-Type": blob.type },
-    body: blob,
+    body,
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok || typeof json.url !== "string") {
-    throw new Error(json?.error ?? "ছবি আপলোড করা যায়নি।");
+  if (!res.ok || typeof json.secure_url !== "string") {
+    throw new Error(json?.error?.message ?? "ছবি আপলোড করা যায়নি।");
   }
-  return json.url as string;
+  return json.secure_url as string;
 }
 
-/** Covers are already resized on upload, so the stored URL is used as is. */
-export function coverThumb(url: string, _width = 400): string {
-  return url;
+/** Smaller, auto-format Cloudinary delivery URL for cards. */
+export function coverThumb(url: string, width = 400): string {
+  if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) return url;
+  return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);
 }
