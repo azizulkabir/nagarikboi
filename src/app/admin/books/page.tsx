@@ -1,5 +1,6 @@
 "use client";
 
+import { BulkImport } from "./BulkImport";
 import { useLang } from "@/lib/i18n";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -31,6 +32,7 @@ function AdminBooks() {
   const [editing, setEditing] = useState<Book | null>(null);
   const [error, setError] = useState("");
   const adding = params.get("new") === "1";
+  const importing = params.get("import") === "1";
   const { t } = useLang();
 
   const load = useCallback(() => {
@@ -60,6 +62,18 @@ function AdminBooks() {
 
   if (!profile) return <Spinner />;
 
+  if (importing) {
+    return (
+      <>
+        <div className="nb-admin-head">
+          <div><h1>{t("একসাথে অনেক বই যোগ", "Bulk import")}</h1><span className="nb-muted">{t("JSON তালিকা থেকে লাইব্রেরির বই যোগ করুন", "Add library books from a JSON list")}</span></div>
+          <Link className="button button-ghost" href="/admin/books">← {t("বইয়ের তালিকা", "Book list")}</Link>
+        </div>
+        <BulkImport profile={profile} onDone={load} />
+      </>
+    );
+  }
+
   if (adding || editing) {
     return (
       <>
@@ -84,7 +98,10 @@ function AdminBooks() {
     <>
       <div className="nb-admin-head">
         <div><h1>{t("বই ব্যবস্থাপনা", "Books")}</h1><span className="nb-muted">{books ? t(`${bn(books.length)}টি বই`, `${books.length} books`) : t("লোড হচ্ছে…", "Loading…")}</span></div>
-        <Link className="button button-primary" href="/admin/books?new=1">+ {t("নতুন বই যোগ করুন", "Add a new book")}</Link>
+        <div className="nb-row" style={{ gap: 8 }}>
+          <Link className="button button-ghost" href="/admin/books?import=1">{t("একসাথে যোগ", "Bulk import")}</Link>
+          <Link className="button button-primary" href="/admin/books?new=1">+ {t("নতুন বই যোগ করুন", "Add a new book")}</Link>
+        </div>
       </div>
       <div className="nb-row" style={{ marginBottom: 16 }}>
         <div className="nb-search" style={{ flex: "1 1 260px" }}><SearchIcon /><input className="nb-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("নাম, লেখক, সাল বা পাঠকের নাম…", "Title, author, year or reader…")} /></div>

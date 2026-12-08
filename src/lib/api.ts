@@ -131,7 +131,8 @@ export async function listCategories(): Promise<Category[]> {
 export async function saveCategory(cat: { id?: string; name: string; order: number }) {
   const data = { name: cat.name.trim().slice(0, 80), order: cat.order, updatedAt: serverTimestamp() };
   if (cat.id) await updateDoc(doc(db(), "categories", cat.id), data);
-  else await addDoc(collection(db(), "categories"), { ...data, createdAt: serverTimestamp() });
+  else return (await addDoc(collection(db(), "categories"), { ...data, createdAt: serverTimestamp() })).id;
+  return cat.id;
 }
 
 export async function deleteCategory(id: string) {

@@ -53,7 +53,7 @@ export default function AdminCategoriesPage() {
               <div className="nb-chips">
                 {missing.map((s, i) => (
                   <button type="button" key={s} className="nb-chip" disabled={busy}
-                    onClick={() => run(() => saveCategory({ name: s, order: categories.length + i + 1 }))}>+ {s}</button>
+                    onClick={() => run(async () => { await saveCategory({ name: s, order: categories.length + i + 1 }); })}>+ {s}</button>
                 ))}
               </div>
             </div>
