@@ -5,6 +5,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { LangProvider } from "@/lib/i18n";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SiteFavicon } from "@/components/SiteFavicon";
 import "./globals.css";
 import "./ui.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="bn" className={`${hindSiliguri.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <SiteFavicon />
         <LangProvider>
         <AuthProvider>
           <Suspense fallback={<div className="nb-header nb-header-skeleton" />}>

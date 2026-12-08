@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/admin/categories", label: "ক্যাটাগরি", en: "Categories", icon: "◇" },
   { href: "/admin/requests", label: "অনুরোধ ও হস্তান্তর", en: "Requests & handovers", icon: "⇄" },
   { href: "/admin/users", label: "ইউজার ও অ্যাডমিন", en: "Users & admins", icon: "◉" },
+  { href: "/admin/settings", label: "সাইট সেটিংস", en: "Site settings", icon: "⚙", superOnly: true },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -36,7 +37,7 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="nb-admin">
       <aside className="nb-admin-side">
         <h4>{t("অ্যাডমিন প্যানেল", "Admin panel")}</h4>
-        {LINKS.map((l) => {
+        {LINKS.filter((l) => !l.superOnly || profile?.role === "superadmin").map((l) => {
           const active = l.href === "/admin" ? pathname === "/admin" : pathname.startsWith(l.href);
           return (
             <Link key={l.href} href={l.href} className={active ? "is-active" : ""}>

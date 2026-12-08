@@ -469,3 +469,44 @@ export function coverThumb(url: string, width = 400): string {
   if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) return url;
   return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);
 }
+
+/* ---------------------------- Site settings -------------------------- */
+
+export interface SiteSettings { faviconUrl: string }
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  const snap = await getDoc(doc(db(), "config", "site"));
+  const data = snap.exists() ? snap.data() : {};
+  return { faviconUrl: typeof data.faviconUrl === "string" ? data.faviconUrl : "" };
+}
+
+/** Super admin only. An empty URL restores the built-in logo. */
+export async function saveFavicon(url: string) {
+  const user = auth().currentUser;
+  if (!user) throw new Error(tr("লগইন করুন।", "Please log in."));
+  await setDoc(doc(db(), "config", "site"), { faviconUrl: url, updatedAt: serverTimestamp(), updatedBy: user.uid });
+}
+
+/** Uploads a small logo file to Cloudinary as it is (SVG, PNG, ICO, JPG, WebP). */
+export async function uploadSiteIcon(file: File): Promise<string> {
+  const okType = file.type.startsWith("image/") || file.name.toLowerCase().endsWith(".ico");
+  if (!okType) throw new Error(tr("শুধু ছবি আপলোড করা যাবে।", "Only images can be uploaded."));
+  if (file.size > 2 * 1024 * 1024) throw new Error(tr("লোগোর সাইজ ২ MB-এর কম হতে হবে।", "The logo must be smaller than 2 MB."));
+  if (!auth().currentUser) throw new Error(tr("ছবি আপলোড করতে লগইন করুন।", "Please log in to upload images."));
+  const body = new FormData();
+  body.append("file", file, file.name);
+  body.append("upload_preset", cloudinaryConfig.uploadPreset);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/image/upload`, { method: "POST", body });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || typeof json.secure_url !== "string") {
+    throw new Error(json?.error?.message ?? tr("ছবি আপলোড করা যায়নি।", "Could not upload the image."));
+  }
+  return json.secure_url as string;
+}
+
+/** Square, small PNG delivery URL for a favicon (SVG stays as it is). */
+export function faviconHref(url: string): string {
+  if (!url || url.toLowerCase().endsWith(".svg")) return url;
+  if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) return url;
+  return url.replace("/upload/", "/upload/c_pad,w_96,h_96,b_transparent,f_png/");
+}

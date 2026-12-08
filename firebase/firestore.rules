@@ -79,6 +79,19 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Site-wide settings managed by the super admin (e.g. the favicon).
+    match /config/site {
+      allow read: if true;
+      allow create, update: if isSuper()
+        && request.resource.data.keys().hasOnly(['faviconUrl', 'updatedAt', 'updatedBy'])
+        && str(request.resource.data.faviconUrl, 1000)
+        && (request.resource.data.faviconUrl == ''
+            || request.resource.data.faviconUrl.matches('^https://res[.]cloudinary[.]com/.*'))
+        && request.resource.data.updatedBy == uid()
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     /* -------------------------- contributors ------------------------- */
     match /contributors/{username} {
       allow read: if true;
