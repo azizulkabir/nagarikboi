@@ -16,7 +16,7 @@ const hindSiliguri = Hind_Siliguri({
 
 export const metadata: Metadata = {
   title: {
-    default: "নাগরিক বই | Nagarik Boi — বই ভাগ করে পড়ার কমিউনিটি",
+    default: "নাগরিক বই | আসুন সবাই মিলে বই পড়ি, আলো ছড়াই ঘরে ঘরে",
     template: "%s | নাগরিক বই · Nagarik Boi",
   },
   description:
