@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Notice } from "@/components/ui";
 import { createBook, listBooks, listCategories, saveCategory, type BookInput } from "@/lib/api";
-import { errorMessage, normalise } from "@/lib/format";
+import { bn, errorMessage, normalise } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import type { UserProfile } from "@/lib/types";
 
@@ -76,7 +76,7 @@ export function BulkImport({ profile, onDone }: { profile: UserProfile; onDone: 
           push(`✗ ${title} — ${errorMessage(e)}`);
         }
       }
-      push(t(`মোট ${added}টি বই যোগ হয়েছে।`, `${added} books added.`));
+      push(t(`মোট ${bn(added)}টি বই যোগ হয়েছে।`, `${added} books added.`));
       onDone();
     } catch (e) {
       setError(errorMessage(e));
