@@ -64,7 +64,7 @@ function Inner() {
     <div className="nb-container">
       <div className="nb-row nb-row-between" style={{ alignItems: "flex-end", marginBottom: 26 }}>
         <div>
-          <div className="section-kicker"><span className="eyebrow-line" /> {t("আমার অ্যাকাউন্ট", "My account")}</div>
+          <div className="section-kicker">{t("আমার অ্যাকাউন্ট", "My account")}</div>
           <h1 style={{ margin: "12px 0 4px", fontSize: 38 }}>{profile.name}</h1>
           <div className="nb-row nb-small nb-muted">
             <span>{profile.email}</span>
@@ -80,7 +80,7 @@ function Inner() {
 
       {!profileComplete(profile) && tab !== "profile" && (
         <div style={{ marginBottom: 20 }}>
-          <Notice tone="warn">{t("বই সংগ্রহ করতে প্রোফাইলে মোবাইল নম্বর, জেলা ও এলাকা যোগ করুন।", "To collect books, add your mobile number, district and area to your profile.")} <button className="text-link" style={{ background: "none", border: 0, cursor: "pointer", fontFamily: "inherit" }} onClick={() => setTab("profile")}>{t("এখনই যোগ করুন →", "Add now →")}</button></Notice>
+          <Notice tone="warn">{t("বই সংগ্রহ করতে প্রোফাইলে মোবাইল নম্বর, জেলা ও এলাকা যোগ করুন।", "To collect books, add your mobile number, district and area to your profile.")} <button className="text-link" style={{ background: "none", border: 0, cursor: "pointer", fontFamily: "inherit" }} onClick={() => setTab("profile")}>{t("এখনই যোগ করুন", "Add now")}</button></Notice>
         </div>
       )}
 

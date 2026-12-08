@@ -10,7 +10,7 @@ import type { Category } from "@/lib/types";
 export function PageHero({ kicker, title, children }: { kicker: ReactNode; title: ReactNode; children?: ReactNode }) {
   return (
     <section className="nb-page-hero">
-      <div className="section-kicker"><span className="eyebrow-line" /> {kicker}</div>
+      <div className="section-kicker">{kicker}</div>
       <h1>{title}</h1>
       {children && <div className="nb-page-hero-text">{children}</div>}
     </section>

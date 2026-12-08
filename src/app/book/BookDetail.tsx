@@ -60,7 +60,7 @@ export function BookDetail() {
       </div>
       <div className="nb-stack">
         <div>
-          <Link className="text-link" href="/books">← {t("সব বই", "All books")}</Link>
+          <Link className="text-link" href="/books">{t("সব বই", "All books")}</Link>
           <div className="nb-row" style={{ marginTop: 18 }}>
             <span className={`nb-badge nb-badge-static nb-badge-${badge.tone}`}>{badge.label}</span>
             {book.categoryName && <Link className="nb-pill" href={`/books?category=${book.categoryId}`}>{book.categoryName}</Link>}
@@ -146,7 +146,7 @@ function ActionBox({ book }: { book: Book }) {
     body = (
       <>
         <Notice tone="ok">{held ? t(`বইটি এখন আপনার কাছে আছে — ${formatDate(book.holdUntil)} পর্যন্ত রাখতে পারবেন।`, `You have this book now — you can keep it until ${formatDate(book.holdUntil)}.`) : t("বইটি এখন আপনার কাছে আছে।", "You have this book now.")}</Notice>
-        {book.pendingRequestId && <Notice tone="warn"><b>{book.pendingRequesterName}</b> {t("বইটি পড়ার অনুরোধ করেছেন।", "has asked to read this book.")} <Link className="text-link" href="/account?tab=incoming">{t("অনুরোধ দেখুন →", "View request →")}</Link></Notice>}
+        {book.pendingRequestId && <Notice tone="warn"><b>{book.pendingRequesterName}</b> {t("বইটি পড়ার অনুরোধ করেছেন।", "has asked to read this book.")} <Link className="text-link" href="/account?tab=incoming">{t("অনুরোধ দেখুন", "View request")}</Link></Notice>}
       </>
     );
   } else if (myRequest) {

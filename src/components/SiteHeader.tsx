@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import { LangToggle, useLang } from "@/lib/i18n";
-import { ArrowIcon, BookMark, MenuIcon } from "./icons";
+import { BookMark, MenuIcon } from "./icons";
 
 export const NAV = [
   { href: "/", label: "হোম", en: "Home" },
@@ -64,7 +64,7 @@ export function SiteHeader() {
           ) : (
             <>
               <Link className="nb-login-link" href="/login">{t("লগইন", "Log in")}</Link>
-              <Link className="header-cta" href="/register">{t("অ্যাকাউন্ট খুলুন", "Sign up")} <ArrowIcon /></Link>
+              <Link className="header-cta" href="/register">{t("অ্যাকাউন্ট খুলুন", "Sign up")}</Link>
             </>
           )}
           <LangToggle />

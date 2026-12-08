@@ -44,7 +44,7 @@ function Shell({ children }: { children: ReactNode }) {
             </Link>
           );
         })}
-        <Link href="/">← {t("ওয়েবসাইটে ফিরুন", "Back to website")}</Link>
+        <Link href="/">{t("ওয়েবসাইটে ফিরুন", "Back to website")}</Link>
         <div className="nb-admin-role">
           {profile?.name}<br />
           <span style={{ color: "#d9b77b" }}>{profile?.role === "superadmin" ? t("সুপার অ্যাডমিন", "Super admin") : t("অ্যাডমিন", "Admin")}</span>

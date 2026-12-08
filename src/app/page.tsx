@@ -2,7 +2,6 @@
 
 import { useLang } from "@/lib/i18n";
 import Link from "next/link";
-import { ArrowIcon } from "@/components/icons";
 import { HomeLive, HomeSearch, HomeStats } from "@/components/HomeLive";
 
 const steps = [
@@ -24,16 +23,16 @@ export default function Home() {
 
       <section className="hero-section" id="top">
         <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-line" /> {t("বইয়ের জন্য, মানুষের জন্য", "For books, for people")}</div>
+          <div className="eyebrow">{t("বইয়ের জন্য, মানুষের জন্য", "For books, for people")}</div>
           {lang === "en"
             ? <h1>One book.<br /><em>Many readers,</em><br />many stories.</h1>
             : <h1>একটি বই।<br /><em>অনেক পাঠকের</em><br />অনেক গল্প।</h1>}
           <p className="hero-description">{t("আপনার পড়া বইটি হয়তো আরেকজনের নতুন প্রিয় বই হতে পারে। নাগরিক বই—পাঠক থেকে পাঠকের কাছে বই পৌঁছে দেওয়ার এক উন্মুক্ত কমিউনিটি।", "The book you have read could become someone else's new favourite. Nagarik Boi is an open community that passes books from reader to reader.")}</p>
           <div className="hero-actions">
-            <Link className="button button-primary" href="/books">{t("বই খুঁজুন", "Find books")} <ArrowIcon /></Link>
-            <Link className="text-link" href="/how-it-works">{t("কীভাবে কাজ করে", "How it works")} <span>↗</span></Link>
+            <Link className="button button-primary" href="/books">{t("বই খুঁজুন", "Find books")}</Link>
+            <Link className="text-link" href="/how-it-works">{t("কীভাবে কাজ করে", "How it works")}</Link>
           </div>
-          <div className="hero-note"><span className="note-icon">✳</span><span>{t("বই কিনে নয়, বই ভাগ করে পড়ার আনন্দ।", "The joy of sharing books, not buying them.")}</span></div>
+          <div className="hero-note"><span>{t("বই কিনে নয়, বই ভাগ করে পড়ার আনন্দ।", "The joy of sharing books, not buying them.")}</span></div>
         </div>
 
         <div className="hero-art" aria-label={t("বই ও পাঠের একটি অলংকারমূলক চিত্র", "Decorative illustration of books and reading")}>
@@ -46,9 +45,7 @@ export default function Home() {
             <div className="book book-middle"><span>অচেনা পথের গল্প</span><i /></div>
             <div className="book book-front"><span>পাতার ভাঁজে<br />নতুন পৃথিবী</span><i /><small>NAGARIK BOI</small></div>
           </div>
-          <div className="art-leaf leaf-one">✳</div>
-          <div className="art-leaf leaf-two">✳</div>
-          <div className="art-stamp"><span>বই ভাগ<br />করে পড়ি</span><b>✳</b></div>
+          <div className="art-stamp"><span>বই ভাগ<br />করে পড়ি</span></div>
           <div className="art-caption caption-bottom">A COMMUNITY OF READERS</div>
         </div>
       </section>
@@ -63,10 +60,9 @@ export default function Home() {
             : <h2>বইয়ের জীবন<br />শেষ হয় না <em>শেষ পাতায়।</em></h2>}
           <div className="intro-copy">
             <p>{t("একটি বই একজনের পড়া শেষ হলে, আরেকজনের পড়া শুরু হতে পারে। নাগরিক বই সেই সহজ ভাবনা থেকেই—যেখানে পাঠকেরা নিজেদের বই অন্যদের সঙ্গে ভাগ করে নেন, নতুন বইয়ের খোঁজ পান, আর বইকে ঘিরে তৈরি করেন পরিচিতির নতুন সেতু।", "When one reader finishes a book, another can begin. Nagarik Boi grew from that simple idea — readers share their books with others, discover new ones, and build new friendships around books.")}</p>
-            <p className="intro-signature">{t("পড়ার আনন্দ ছড়িয়ে পড়ুক সবার মাঝে।", "May the joy of reading reach everyone.")} <span>— {t("নাগরিক বই", "Nagarik Boi")}</span></p>
+            <p className="intro-signature">{t("পড়ার আনন্দ ছড়িয়ে পড়ুক সবার মাঝে।", "May the joy of reading reach everyone.")} <span>{t("নাগরিক বই", "Nagarik Boi")}</span></p>
           </div>
         </div>
-        <div className="intro-divider"><span>✳</span></div>
       </section>
 
       <HomeLive />
@@ -96,7 +92,7 @@ export default function Home() {
             ? <h2>Your book&apos;s<br /><em>next reader</em> is waiting.</h2>
             : <h2>আপনার বইয়ের<br /><em>পরের পাঠক</em> অপেক্ষায় আছে।</h2>}
           <p>{t("বইয়ের গল্প শুধু নিজের কাছে আটকে রাখবেন না। আপনার পড়া বইটি অন্য কারও নতুন আবিষ্কার হয়ে উঠুক।", "Don't keep a book's story to yourself. Let the book you read become someone else's new discovery.")}</p>
-          <Link className="button button-light" href="/contribute">{t("কন্ট্রিবিউটর হোন", "Become a contributor")} <ArrowIcon /></Link>
+          <Link className="button button-light" href="/contribute">{t("কন্ট্রিবিউটর হোন", "Become a contributor")}</Link>
         </div>
         <div className="community-quote"><span>“</span>{lang === "en"
           ? <p>Sharing a book<br />doesn&apos;t shrink its story—<br /><em>it grows.</em></p>

@@ -67,7 +67,7 @@ function AdminBooks() {
       <>
         <div className="nb-admin-head">
           <div><h1>{t("একসাথে অনেক বই যোগ", "Bulk import")}</h1><span className="nb-muted">{t("JSON তালিকা থেকে লাইব্রেরির বই যোগ করুন", "Add library books from a JSON list")}</span></div>
-          <Link className="button button-ghost" href="/admin/books">← {t("বইয়ের তালিকা", "Book list")}</Link>
+          <Link className="button button-ghost" href="/admin/books">{t("বইয়ের তালিকা", "Book list")}</Link>
         </div>
         <BulkImport profile={profile} onDone={load} />
       </>

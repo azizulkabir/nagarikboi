@@ -97,7 +97,7 @@ export function BookForm({
         <Field label={t("লেখকের নাম *", "Author *")}><input className="nb-input" value={author} onChange={(e) => setAuthor(e.target.value)} required maxLength={200} /></Field>
         <Field label={t("ক্যাটাগরি *", "Category *")}>
           <select className="nb-select" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
-            <option value="">{t("— বেছে নিন —", "— Choose —")}</option>
+            <option value="">{t("বেছে নিন", "Choose")}</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </Field>

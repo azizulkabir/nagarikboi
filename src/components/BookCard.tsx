@@ -27,7 +27,7 @@ export function BookCard({ book }: { book: Book }) {
         <p className="nb-book-author">{book.author}</p>
         <div className="nb-book-meta">
           {book.publishedYear ? <span>{t("প্রকাশ", "Published")} {bn(book.publishedYear)}</span> : <span />}
-          <span className="nb-book-cta">{t("সংগ্রহ করুন", "Collect")} →</span>
+          <span className="nb-book-cta">{t("সংগ্রহ করুন", "Collect")}</span>
         </div>
       </div>
     </Link>

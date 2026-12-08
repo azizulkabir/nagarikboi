@@ -41,7 +41,6 @@ export function CategoryList() {
               <b>{c.name}</b><br />
               <span>{t(`${bn(n.total)}টি বই · ${bn(n.free)}টি এখনই সংগ্রহযোগ্য`, `${n.total} books · ${n.free} available now`)}</span>
             </div>
-            <i>→</i>
           </Link>
         );
       })}

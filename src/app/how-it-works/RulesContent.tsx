@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowIcon } from "@/components/icons";
 import { PageHero } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import { bn } from "@/lib/format";
@@ -82,7 +81,7 @@ export function RulesContent() {
             )}
           </p>
           <div className="nb-row">
-            <Link className="button button-primary" href="/contribute">{t("কন্ট্রিবিউটর হোন", "Become a contributor")} <ArrowIcon /></Link>
+            <Link className="button button-primary" href="/contribute">{t("কন্ট্রিবিউটর হোন", "Become a contributor")}</Link>
             <Link className="button button-ghost" href="/books">{t("বই খুঁজুন", "Find books")}</Link>
           </div>
         </div>

@@ -9,7 +9,7 @@ import { bn } from "@/lib/format";
 import type { Book } from "@/lib/types";
 import { useAuth } from "./AuthProvider";
 import { BookCard } from "./BookCard";
-import { ArrowIcon, SearchIcon } from "./icons";
+import { SearchIcon } from "./icons";
 import { useCategories } from "./ui";
 
 export function HomeSearch() {
@@ -84,13 +84,12 @@ export function HomeLive() {
         <section className="nb-section">
           <div className="section-heading">
             <div><div className="section-kicker">{t("ক্যাটাগরি অনুযায়ী", "By category")}</div><h2>{t("যে বিষয়ে ", "Read what ")}<em>{t("পড়তে চান।", "you love.")}</em></h2></div>
-            <Link className="text-link" href="/categories">{t("সব ক্যাটাগরি", "All categories")} <span>↗</span></Link>
+            <Link className="text-link" href="/categories">{t("সব ক্যাটাগরি", "All categories")}</Link>
           </div>
           <div className="nb-cat-grid">
             {categories.slice(0, 8).map((c) => (
               <Link key={c.id} className="nb-cat-card" href={`/books?category=${c.id}`}>
                 <div><b>{c.name}</b><br /><span>{bn(counts.get(c.id) ?? 0)}{t("টি বই", " books")}</span></div>
-                <i>→</i>
               </Link>
             ))}
           </div>
@@ -100,7 +99,7 @@ export function HomeLive() {
       <section className="nb-section">
         <div className="section-heading">
           <div><div className="section-kicker">{t("নতুন সংযোজন", "Just added")}</div><h2>{t("তাকে উঠেছে ", "New on ")}<em>{t("নতুন বই।", "the shelf.")}</em></h2></div>
-          <Link className="button button-primary" href="/books">{t("সব বই দেখুন", "See all books")} <ArrowIcon /></Link>
+          <Link className="button button-primary" href="/books">{t("সব বই দেখুন", "See all books")}</Link>
         </div>
         {books === null ? (
           <div className="nb-books-grid">{Array.from({ length: 4 }, (_, i) => <div key={i} className="nb-book-card" style={{ height: 340, opacity: .5 }} />)}</div>

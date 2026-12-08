@@ -79,7 +79,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   return (
     <form className="nb-form" onSubmit={submit}>
       <div>
-        <div className="section-kicker"><span className="eyebrow-line" /> {mode === "login" ? t("আবার স্বাগতম", "Welcome back") : t("বিনামূল্যে যোগ দিন", "Join for free")}</div>
+        <div className="section-kicker">{mode === "login" ? t("আবার স্বাগতম", "Welcome back") : t("বিনামূল্যে যোগ দিন", "Join for free")}</div>
         <h1>{mode === "login" ? t("লগইন করুন", "Log in") : t("অ্যাকাউন্ট খুলুন", "Create an account")}</h1>
         <p className="nb-muted" style={{ margin: 0 }}>
           {mode === "login" ? t("অ্যাকাউন্ট নেই? ", "No account? ") : t("আগেই অ্যাকাউন্ট আছে? ", "Already have an account? ")}
