@@ -106,7 +106,7 @@ export function HomeLive() {
         ) : latest.length ? (
           <div className="nb-books-grid nb-fade-in">{latest.map((b) => <BookCard key={b.id} book={b} />)}</div>
         ) : (
-          <div className="nb-empty"><span className="nb-empty-icon">✳</span><h3>{t("খুব শীঘ্রই বই যোগ হচ্ছে", "Books are coming soon")}</h3><p className="nb-muted">{t("আমাদের অ্যাডমিনরা প্রথম বইগুলো তাকে তুলছেন।", "Our admins are putting the first books on the shelf.")}</p></div>
+          <div className="nb-empty"><h3>{t("খুব শীঘ্রই বই যোগ হচ্ছে", "Books are coming soon")}</h3><p className="nb-muted">{t("আমাদের অ্যাডমিনরা প্রথম বইগুলো তাকে তুলছেন।", "Our admins are putting the first books on the shelf.")}</p></div>
         )}
       </section>
     </>

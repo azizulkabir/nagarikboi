@@ -102,7 +102,6 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="nb-empty">
-      <span className="nb-empty-icon">✳</span>
       <h3>{title}</h3>
       {children && <div className="nb-muted">{children}</div>}
     </div>

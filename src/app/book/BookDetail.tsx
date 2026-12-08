@@ -81,7 +81,6 @@ export function BookDetail() {
           <div className="nb-action-box">
             <h3>{t("বইটি কার?", "Whose book is it?")}</h3>
             <div className="nb-where">
-              <span className="nb-where-icon">✳</span>
               <div>
                 {book.ownerType === "contributor" ? (
                   <>

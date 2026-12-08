@@ -28,7 +28,6 @@ function Inner() {
   if (profile.isContributor) {
     return (
       <div className="nb-card nb-center">
-        <span className="nb-empty-icon">✳</span>
         <h2>{t("আপনি একজন কন্ট্রিবিউটর", "You are a contributor")}</h2>
         <p className="nb-muted">{t("আপনার কন্ট্রিবিউটর আইডি:", "Your contributor ID:")} <b>@{profile.contributorUsername}</b></p>
         <div className="nb-row nb-row-center">

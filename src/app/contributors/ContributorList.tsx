@@ -46,7 +46,6 @@ export function ContributorList() {
               <span>@{p.username}{p.area ? ` · ${p.area}` : ""}</span><br />
               <span>{t(`${bn(counts.get(p.uid) ?? 0)}টি বই দিয়েছেন`, `${counts.get(p.uid) ?? 0} books shared`)}</span>
             </div>
-            <i>✳</i>
           </div>
         ))}
     </div>

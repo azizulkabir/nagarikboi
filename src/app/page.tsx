@@ -78,7 +78,7 @@ export default function Home() {
               <div className="step-top"><span>{t(step.number, step.en)}</span><span className="step-icon"><StepIcon type={step.icon} /></span></div>
               <h3>{t(step.title, step.titleEn)}</h3>
               <p>{t(step.description, step.descriptionEn)}</p>
-              <div className="step-decoration">{t("নাগরিক বই", "Nagarik Boi")} <span>✳</span></div>
+              <div className="step-decoration">{t("নাগরিক বই", "Nagarik Boi")}</div>
             </article>
           ))}
         </div>
