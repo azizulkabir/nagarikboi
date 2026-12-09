@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import { LangToggle, useLang } from "@/lib/i18n";
 import { BookMark, MenuIcon } from "./icons";
+import { useRequestAlerts } from "@/lib/alerts";
+import { bn } from "@/lib/format";
 
 export const NAV = [
   { href: "/", label: "হোম", en: "Home" },
@@ -21,6 +23,9 @@ export function SiteHeader() {
   const { user, profile, isAdmin, ready } = useAuth();
   const [open, setOpen] = useState(false);
   const { t } = useLang();
+  const alerts = useRequestAlerts();
+  const accountHref = alerts.member ? `/account?tab=${alerts.tab}` : "/account";
+  const badge = (n: number, label: string) => (n ? <span className="nb-alert" aria-label={label}>{bn(n)}</span> : null);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -41,11 +46,11 @@ export function SiteHeader() {
             </Link>
           ))}
           {isAdmin && (
-            <Link href="/admin" className={`nb-nav-admin ${isActive("/admin") ? "is-active" : ""}`}>{t("অ্যাডমিন প্যানেল", "Admin panel")}</Link>
+            <Link href={alerts.admin ? "/admin/requests" : "/admin"} className={`nb-nav-admin ${isActive("/admin") ? "is-active" : ""}`}>{t("অ্যাডমিন প্যানেল", "Admin panel")}{badge(alerts.admin, t(`লাইব্রেরির ${bn(alerts.admin)}টি অনুরোধ অপেক্ষায়`, `${alerts.admin} library requests open`))}</Link>
           )}
           <div className="nb-nav-mobile-actions">
             {user ? (
-              <Link className="button button-primary" href="/account">{t("আমার অ্যাকাউন্ট", "My account")}</Link>
+              <Link className="button button-primary" href={accountHref}>{t("আমার অ্যাকাউন্ট", "My account")}{badge(alerts.member, t("নতুন অনুরোধের খবর", "Request updates"))}</Link>
             ) : (
               <>
                 <Link className="button button-primary" href="/register">{t("অ্যাকাউন্ট খুলুন", "Sign up")}</Link>
@@ -57,9 +62,10 @@ export function SiteHeader() {
 
         <div className="nb-header-actions">
           {!ready ? null : user ? (
-            <Link className="header-cta" href="/account">
+            <Link className="header-cta" href={accountHref}>
               <span className="nb-avatar">{(profile?.name || user.email || "?").slice(0, 1).toUpperCase()}</span>
               {t("আমার অ্যাকাউন্ট", "My account")}
+              {badge(alerts.member, t(`${bn(alerts.member)}টি অনুরোধের খবর`, `${alerts.member} request updates`))}
             </Link>
           ) : (
             <>

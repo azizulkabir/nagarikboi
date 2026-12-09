@@ -235,16 +235,65 @@ service cloud.firestore {
         && getAfter(bookDoc(request.resource.data.bookId)).data.pendingRequestId == requestId
         && get(bookDoc(request.resource.data.bookId)).data.holderId == request.resource.data.holderId;
 
-      allow update: if signedIn()
-        && resource.data.status == 'pending'
-        && changed().hasOnly(['status', 'respondedAt'])
-        && request.resource.data.respondedAt == request.time
-        && (
-          (resource.data.requesterId == uid() && request.resource.data.status == 'cancelled')
-          || ((resource.data.holderId == uid() || isAdmin())
-              && request.resource.data.status in ['declined', 'handed_over', 'extended'])
-        );
+      // Request flow: pending -> accepted -> handed_over (with the requester's PIN).
+      // Also: declined (with a reason), cancelled by the requester, or extended.
+      allow update: if signedIn() && (
+        // Requester withdraws while waiting or after acceptance.
+        (resource.data.requesterId == uid()
+          && resource.data.status in ['pending', 'accepted']
+          && changed().hasOnly(['status', 'respondedAt'])
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.respondedAt == request.time)
+        ||
+        // Keeper (or an admin) accepts.
+        (keeperOrAdmin()
+          && resource.data.status == 'pending'
+          && changed().hasOnly(['status', 'acceptedAt'])
+          && request.resource.data.status == 'accepted'
+          && request.resource.data.acceptedAt == request.time)
+        ||
+        // Keeper (or an admin) declines and writes why.
+        (keeperOrAdmin()
+          && resource.data.status in ['pending', 'accepted']
+          && changed().hasOnly(['status', 'respondedAt', 'declineReason', 'declinedBy', 'declinedByName'])
+          && request.resource.data.status == 'declined'
+          && request.resource.data.respondedAt == request.time
+          && str(request.resource.data.declineReason, 500)
+          && request.resource.data.declineReason.size() >= 3
+          && request.resource.data.declinedBy == uid()
+          && str(request.resource.data.declinedByName, 100))
+        ||
+        // Current reader keeps the book 30 more days instead (book rules check the limit).
+        (keeperOrAdmin()
+          && resource.data.status == 'pending'
+          && changed().hasOnly(['status', 'respondedAt'])
+          && request.resource.data.status == 'extended'
+          && request.resource.data.respondedAt == request.time)
+        ||
+        // Handover: only with the PIN that only the requester can read.
+        (keeperOrAdmin()
+          && resource.data.status == 'accepted'
+          && changed().hasOnly(['status', 'respondedAt', 'pinEntered', 'handedOverBy'])
+          && request.resource.data.status == 'handed_over'
+          && request.resource.data.respondedAt == request.time
+          && request.resource.data.handedOverBy == uid()
+          && exists(/databases/$(database)/documents/requests/$(requestId)/private/pin)
+          && request.resource.data.pinEntered == get(/databases/$(database)/documents/requests/$(requestId)/private/pin).data.pin)
+      );
       allow delete: if false;
+
+      function keeperOrAdmin() { return resource.data.holderId == uid() || isAdmin(); }
+
+      // The requester's handover PIN. Nobody else can read it.
+      match /private/{docId} {
+        allow read: if signedIn() && get(requestDoc(requestId)).data.requesterId == uid();
+        allow create: if signedIn() && docId == 'pin'
+          && getAfter(requestDoc(requestId)).data.requesterId == uid()
+          && request.resource.data.keys().hasOnly(['pin'])
+          && request.resource.data.pin is string
+          && request.resource.data.pin.matches('^[0-9]{6}$');
+        allow update, delete: if false;
+      }
     }
 
     match /{document=**} {

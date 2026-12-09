@@ -9,6 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { BookCover } from "@/components/BookCover";
 import { BookForm } from "@/components/BookForm";
 import { RequestItem } from "@/components/RequestItem";
+import { markDeclinedSeen, unseenDeclined } from "@/lib/alerts";
 import { EmptyState, Field, Notice, RequireAuth } from "@/components/ui";
 import { areaLabel, createBook, profileComplete, updateBook, updateProfile, watchBooks, watchRequests } from "@/lib/api";
 import { bn, daysUntil, errorMessage, formatDate } from "@/lib/format";
@@ -45,17 +46,23 @@ function Inner() {
     return () => { a(); b(); c(); };
   }, [user]);
 
+  // Opening "My requests" counts as having seen any declined requests.
+  useEffect(() => {
+    if (user && tab === "outgoing") markDeclinedSeen(user.uid, outgoing.filter((r) => r.status === "declined").map((r) => r.id));
+  }, [user, tab, outgoing]);
+
   if (!user) return null;
   if (!profile) {
     return <div className="nb-container nb-narrow"><Notice tone="warn">{t("প্রোফাইল তৈরি হচ্ছে… কিছুক্ষণ পর পাতাটি আবার লোড করুন।", "Your profile is being created… please reload the page in a moment.")}</Notice></div>;
   }
 
   const reading = holding.filter((b) => b.status === "with_reader");
-  const pendingIn = incoming.filter((r) => r.status === "pending");
+  const pendingIn = incoming.filter((r) => r.status === "pending" || r.status === "accepted");
+  const outNeeds = outgoing.filter((r) => r.status === "accepted").length + unseenDeclined(user.uid, outgoing).length;
   const tabs: [Tab, string, number?][] = [
     ["reading", t("আমার কাছে থাকা বই", "Books with me"), reading.length],
     ["incoming", t("আসা অনুরোধ", "Incoming requests"), pendingIn.length],
-    ["outgoing", t("আমার অনুরোধ", "My requests")],
+    ["outgoing", t("আমার অনুরোধ", "My requests"), outNeeds],
     ["uploads", profile.isContributor ? t("আমার আপলোড", "My uploads") : t("কন্ট্রিবিউটর", "Contributor")],
     ["profile", t("প্রোফাইল", "Profile")],
   ];
@@ -97,7 +104,7 @@ function Inner() {
         {tab === "incoming" && (
           incoming.length ? (
             <div className="nb-list">
-              <Notice tone="info">{t("কেউ বই চাইলে বইটি তাঁর হাতে দিয়ে ‘হস্তান্তর করেছি’ চাপুন। পাঠকের কাছে থাকা বইয়ের ক্ষেত্রে একবার ‘আরও ৩০ দিন রাখুন’ বেছে নিতে পারেন।", "When someone asks for a book, give it to them and tap ‘I handed it over’. For a book you are reading, you can choose ‘Keep 30 more days’ once.")}</Notice>
+              <Notice tone="info">{t("কেউ বই চাইলে প্রথমে অনুরোধটি গ্রহণ করুন অথবা কারণ লিখে ফিরিয়ে দিন। গ্রহণ করলে পাঠক একটি পিন পাবেন। বই হাতে দেওয়ার সময় পাঠকের কাছ থেকে সেই পিন নিয়ে এখানে লিখুন, তখনই হস্তান্তর সম্পন্ন হবে। পাঠকের কাছে থাকা বইয়ের ক্ষেত্রে একবার ‘আরও ৩০ দিন রাখুন’ বেছে নিতে পারেন।", "When someone asks for a book, first accept the request or decline it with a reason. Once you accept, the reader gets a PIN. When you give the book, ask for that PIN and enter it here to complete the handover. For a book you are reading, you can choose ‘Keep 30 more days’ once.")}</Notice>
               {incoming.map((r) => <RequestItem key={r.id} req={r} as="holder" />)}
             </div>
           ) : <EmptyState title={t("কোনো অনুরোধ আসেনি", "No requests yet")}>{t("আপনার কাছে থাকা বই কেউ চাইলে এখানে দেখাবে।", "When someone asks for a book you have, it shows up here.")}</EmptyState>

@@ -293,6 +293,7 @@ export async function requestBook(book: Book, me: UserProfile) {
       requesterArea: areaLabel(me),
       holderId: cur.holderId,
       holderName: cur.holderName,
+      fromArea: cur.holderArea ?? "",
       fromShelf: cur.status === "available",
       status: "pending",
       createdAt: serverTimestamp(),
@@ -303,35 +304,97 @@ export async function requestBook(book: Book, me: UserProfile) {
       pendingRequesterName: me.name,
       updatedAt: serverTimestamp(),
     });
+    // The handover PIN is made on the requester's device and kept where only
+    // they can read it, so the keeper can confirm the handover only with it.
+    tx.set(pinRef(reqRef.id), { pin: newPin() });
     addHistory(tx, book.id, { type: "requested", userId: me.uid, userName: me.name });
   });
 }
 
-/** Keeper turns down a request for a book that is on the shelf. */
-export async function declineRequest(req: ReadRequest) {
+/* ------------------------- Handover PIN ------------------------------- */
+
+function pinRef(requestId: string) {
+  return doc(db(), "requests", requestId, "private", "pin");
+}
+
+function newPin(): string {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
+  return String(n).padStart(6, "0");
+}
+
+/** Short, readable transaction ID for a request. */
+export function txnCode(requestId: string): string {
+  return `NB-${requestId.slice(0, 8).toUpperCase()}`;
+}
+
+/** The requester's own handover PIN (made now if an older request has none). */
+export async function getMyPin(req: ReadRequest): Promise<string> {
+  const ref = pinRef(req.id);
+  const snap = await getDoc(ref);
+  if (snap.exists()) return String(snap.data().pin);
+  const pin = newPin();
+  await setDoc(ref, { pin });
+  return pin;
+}
+
+export function watchRequest(id: string, cb: (r: ReadRequest | null) => void): Unsubscribe {
+  return onSnapshot(doc(db(), "requests", id), (snap) => cb(snap.exists() ? withId<ReadRequest>(snap.id, snap.data()) : null), () => cb(null));
+}
+
+/** Keeper (or an admin for library books) accepts; the requester then sees their PIN. */
+export async function acceptRequest(req: ReadRequest) {
+  const snap = await getDoc(doc(db(), "books", req.bookId));
+  const book = snap.data() as Book | undefined;
+  if (!book || book.pendingRequestId !== req.id) throw new Error(tr("এই অনুরোধটি আর সক্রিয় নেই।", "This request is no longer active."));
+  await updateDoc(doc(db(), "requests", req.id), { status: "accepted", acceptedAt: serverTimestamp() });
+}
+
+/**
+ * Keeper turns a request down and says why. A waiting request for a book that
+ * is with a reader can't be declined (the reader passes it on or extends once),
+ * but an accepted request can be, for example when the reader never came.
+ */
+export async function declineRequest(req: ReadRequest, reason: string, me: UserProfile) {
+  const why = reason.trim();
+  if (why.length < 3) throw new Error(tr("ফিরিয়ে দেওয়ার কারণ লিখুন।", "Please write the reason for declining."));
   const bookRef = doc(db(), "books", req.bookId);
   const reqRef = doc(db(), "requests", req.id);
   await runTransaction(db(), async (tx) => {
     const snap = await tx.get(bookRef);
     const book = snap.data() as Book | undefined;
-    if (book && book.status !== "available") {
-      throw new Error(tr("পাঠকের কাছে থাকা বইয়ের অনুরোধ ফিরিয়ে দেওয়া যায় না — বইটি দিন অথবা সময় বাড়ান।", "A request for a book with a reader can't be declined — hand it over or extend your time."));
+    if (book && book.status !== "available" && req.status === "pending") {
+      throw new Error(tr("পাঠকের কাছে থাকা বইয়ের অনুরোধ ফিরিয়ে দেওয়া যায় না। বইটি দিন অথবা সময় বাড়ান।", "A request for a book with a reader can't be declined. Hand it over or extend your time."));
     }
-    tx.update(reqRef, { status: "declined", respondedAt: serverTimestamp() });
+    tx.update(reqRef, {
+      status: "declined",
+      respondedAt: serverTimestamp(),
+      declineReason: why.slice(0, 500),
+      declinedBy: me.uid,
+      declinedByName: me.name,
+    });
     if (book && book.pendingRequestId === req.id) {
       tx.update(bookRef, { pendingRequestId: "", pendingRequesterId: "", pendingRequesterName: "", updatedAt: serverTimestamp() });
     }
   });
 }
 
-/** Holder hands the book over to the requester; a new 90-day period starts. */
-export async function handOver(req: ReadRequest) {
+/**
+ * Keeper confirms the handover with the PIN the requester gives them on
+ * receiving the book; the requester's 90 days start. The rules check the PIN.
+ */
+export async function handOver(req: ReadRequest, pin: string) {
+  const code = pin.replace(/\D/g, "");
+  if (code.length !== 6) throw new Error(tr("পাঠকের ৬ সংখ্যার পিনটি লিখুন।", "Enter the reader's 6-digit PIN."));
+  const me = auth().currentUser;
+  if (!me) throw new Error(tr("লগইন করুন।", "Please log in."));
   const bookRef = doc(db(), "books", req.bookId);
   const reqRef = doc(db(), "requests", req.id);
   await runTransaction(db(), async (tx) => {
     const snap = await tx.get(bookRef);
     const book = snap.data() as Book | undefined;
     if (!book || book.pendingRequestId !== req.id) throw new Error(tr("এই অনুরোধটি আর সক্রিয় নেই।", "This request is no longer active."));
+    const live = (await tx.get(reqRef)).data() as ReadRequest | undefined;
+    if (live?.status !== "accepted") throw new Error(tr("আগে অনুরোধটি গ্রহণ করুন।", "Accept the request first."));
     tx.update(bookRef, {
       status: "with_reader",
       holderId: req.requesterId,
@@ -346,8 +409,13 @@ export async function handOver(req: ReadRequest) {
       timesCollected: (book.timesCollected ?? 0) + 1,
       updatedAt: serverTimestamp(),
     });
-    tx.update(reqRef, { status: "handed_over", respondedAt: serverTimestamp() });
+    tx.update(reqRef, { status: "handed_over", respondedAt: serverTimestamp(), pinEntered: code, handedOverBy: me.uid });
     addHistory(tx, req.bookId, { type: "handed_over", userId: req.requesterId, userName: req.requesterName, area: req.requesterArea });
+  }).catch((e) => {
+    if ((e as { code?: string })?.code === "permission-denied") {
+      throw new Error(tr("পিন মেলেনি। বই হাতে পাওয়ার পর পাঠক যে পিন দেবেন, সেটি লিখুন।", "The PIN doesn't match. Enter the PIN the reader gives you after receiving the book."));
+    }
+    throw e;
   });
 }
 
@@ -403,6 +471,12 @@ export function watchRequests(field: "holderId" | "requesterId", uid: string, cb
         .sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0)),
     ),
   );
+}
+
+/** Admins: requests that still need someone to act (waiting or accepted). */
+export function watchOpenRequests(cb: (r: ReadRequest[]) => void): Unsubscribe {
+  return onSnapshot(query(collection(db(), "requests"), where("status", "in", ["pending", "accepted"])),
+    (snap) => cb(snap.docs.map((d) => withId<ReadRequest>(d.id, d.data()))), () => cb([]));
 }
 
 export async function listAllRequests(): Promise<ReadRequest[]> {

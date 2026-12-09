@@ -33,8 +33,8 @@ const rules = [
   {
     t: "বইটি পরের পাঠককে দিন",
     te: "Pass the book to the next reader",
-    d: "অনুরোধ এলে আপনি বইটি পরের পাঠকের হাতে তুলে দিতে বাধ্য থাকবেন। হস্তান্তরের পর ‘হস্তান্তর করেছি’ চাপুন — নতুন পাঠকের ৯০ দিন শুরু হবে।",
-    de: "When a request comes in, you must hand the book to the next reader. After handing it over, tap ‘I handed it over’ — the new reader's 90 days begin.",
+    d: "অনুরোধ এলে আপনি তা গ্রহণ করবেন, অথবা কারণ লিখে ফিরিয়ে দেবেন। গ্রহণ করলে নতুন পাঠক একটি গোপন পিন পান। দেখা করে বা ডেলিভারিতে বই পাঠানোর পর পাঠক সেই পিন আপনাকে দেবেন, আর আপনি পিনটি লিখলেই হস্তান্তর সম্পন্ন হবে। তখন থেকেই নতুন পাঠকের ৯০ দিন শুরু।",
+    de: "When a request comes in, accept it or decline it with a reason. Once accepted, the new reader gets a private PIN. After you meet or send the book by delivery, the reader gives you that PIN, and entering it completes the handover. The new reader's 90 days start then.",
   },
   {
     t: "দরকার হলে আরও ৩০ দিন",

@@ -7,12 +7,14 @@ import type { ReactNode } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { RequireAuth } from "@/components/ui";
 import { SuperAdminSetup } from "./SuperAdminSetup";
+import { useRequestAlerts } from "@/lib/alerts";
+import { bn } from "@/lib/format";
 
 const LINKS = [
   { href: "/admin", label: "ড্যাশবোর্ড", en: "Dashboard", icon: "◎" },
   { href: "/admin/books", label: "বই ব্যবস্থাপনা", en: "Books", icon: "▤" },
   { href: "/admin/categories", label: "ক্যাটাগরি", en: "Categories", icon: "◇" },
-  { href: "/admin/requests", label: "অনুরোধ ও হস্তান্তর", en: "Requests & handovers", icon: "⇄" },
+  { href: "/admin/requests", label: "অনুরোধ ও লেনদেন", en: "Requests & transactions", icon: "⇄" },
   { href: "/admin/users", label: "ইউজার ও অ্যাডমিন", en: "Users & admins", icon: "◉" },
   { href: "/admin/settings", label: "সাইট সেটিংস", en: "Site settings", icon: "⚙", superOnly: true },
 ];
@@ -33,6 +35,7 @@ function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { profile } = useAuth();
   const { t } = useLang();
+  const alerts = useRequestAlerts();
   return (
     <div className="nb-admin">
       <aside className="nb-admin-side">
@@ -42,6 +45,7 @@ function Shell({ children }: { children: ReactNode }) {
           return (
             <Link key={l.href} href={l.href} className={active ? "is-active" : ""}>
               <span aria-hidden>{l.icon}</span>{t(l.label, l.en)}
+              {l.href === "/admin/requests" && alerts.admin ? <span className="nb-alert">{bn(alerts.admin)}</span> : null}
             </Link>
           );
         })}

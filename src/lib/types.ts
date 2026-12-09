@@ -61,7 +61,7 @@ export interface Book {
   updatedAt?: Timestamp;
 }
 
-export type RequestStatus = "pending" | "handed_over" | "extended" | "declined" | "cancelled";
+export type RequestStatus = "pending" | "accepted" | "handed_over" | "extended" | "declined" | "cancelled";
 
 export interface ReadRequest {
   id: string;
@@ -76,9 +76,18 @@ export interface ReadRequest {
   requesterArea: string;
   holderId: string;
   holderName: string;
+  /** Area the book leaves from (the keeper's area when the request was made). */
+  fromArea?: string;
   status: RequestStatus;
   createdAt?: Timestamp;
+  /** When the keeper accepted; from then the requester sees their PIN. */
+  acceptedAt?: Timestamp;
+  /** Time of the final answer: handed over, declined, extended or cancelled. */
   respondedAt?: Timestamp;
+  declineReason?: string;
+  declinedBy?: string;
+  declinedByName?: string;
+  handedOverBy?: string;
 }
 
 export interface Contributor {

@@ -7,7 +7,8 @@ import { useAuth } from "@/components/AuthProvider";
 import { statusBadge } from "@/components/BookCard";
 import { BookCover } from "@/components/BookCover";
 import { EmptyState, Notice, NotConfigured, Spinner } from "@/components/ui";
-import { bookHistory, cancelRequest, profileComplete, requestBook, watchBook, type HistoryEntry } from "@/lib/api";
+import { bookHistory, cancelRequest, profileComplete, requestBook, txnCode, watchBook, watchRequest, type HistoryEntry } from "@/lib/api";
+import { MyPin } from "@/components/RequestItem";
 import { EXTEND_DAYS, HOLD_DAYS } from "@/lib/config";
 import { bn, daysUntil, errorMessage, formatDate, langName, personName } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
@@ -151,7 +152,7 @@ function ActionBox({ book }: { book: Book }) {
   } else if (myRequest) {
     body = (
       <>
-        <Notice tone="info">{t("আপনার অনুরোধ পাঠানো হয়েছে।", "Your request has been sent.")} <b>{personName(book.holderName)}</b> {t("বইটি হস্তান্তর করলেই ৯০ দিনের সময় শুরু হবে।", "— your 90 days start once the book is handed to you.")}</Notice>
+        <MyRequestStatus requestId={book.pendingRequestId} giver={personName(book.holderName)} />
         <button className="button button-danger button-sm" disabled={busy}
           onClick={() => run(() => cancelRequest({ id: book.pendingRequestId, bookId: book.id } as ReadRequest), t("অনুরোধটি বাতিল করা হয়েছে।", "Request cancelled."))}>
           {t("অনুরোধ বাতিল করুন", "Cancel request")}
@@ -229,5 +230,25 @@ function ActionBox({ book }: { book: Book }) {
       {body}
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
     </div>
+  );
+}
+
+/** The signed-in reader's open request for this book: waiting, or accepted with their PIN. */
+function MyRequestStatus({ requestId, giver }: { requestId: string; giver: string }) {
+  const { t } = useLang();
+  const [req, setReq] = useState<ReadRequest | null | undefined>(undefined);
+  useEffect(() => watchRequest(requestId, setReq), [requestId]);
+  if (req === undefined) return <Spinner />;
+  if (req?.status === "accepted") {
+    return (
+      <>
+        <Notice tone="ok"><b>{giver}</b> {t("আপনার অনুরোধ গ্রহণ করেছেন। বই হাতে পেলে নিচের পিনটি তাঁকে দিন, তখন থেকেই আপনার ৯০ দিন শুরু হবে।", "accepted your request. When you receive the book, give them the PIN below. Your 90 days start then.")}</Notice>
+        <MyPin req={req} />
+        <span className="nb-small nb-muted">{t("লেনদেন আইডি:", "Transaction ID:")} {txnCode(req.id)}</span>
+      </>
+    );
+  }
+  return (
+    <Notice tone="info">{t("আপনার অনুরোধ পাঠানো হয়েছে।", "Your request has been sent.")} <b>{giver}</b> {t("অনুরোধটি গ্রহণ করলে এখানে আপনার হস্তান্তর পিন দেখাবে।", "Your handover PIN will show here once they accept.")}</Notice>
   );
 }
