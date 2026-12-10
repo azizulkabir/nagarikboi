@@ -23,7 +23,7 @@ export function AboutContent() {
             <h2>{t("আমরা কী করি", "What we do")}</h2>
             <p className="nb-muted" style={{ lineHeight: 2 }}>
               {t(
-                "নাগরিক বই লাইব্রেরির নিজস্ব বই এবং কমিউনিটির কন্ট্রিবিউটরদের দেওয়া বই এক জায়গায় তালিকাভুক্ত থাকে। যে কেউ অ্যাকাউন্ট খুলে বিনামূল্যে বই সংগ্রহ করতে পারেন, ৯০ দিন পড়তে পারেন, তারপর বইটি পরের পাঠকের হাতে তুলে দেন। প্রতিটি বই এখন কোথায়, কার কাছে — তা সবসময় দেখা যায়।",
+                "নাগরিক বই লাইব্রেরির নিজস্ব বই এবং কমিউনিটির কন্ট্রিবিউটরদের দেওয়া বই এক জায়গায় তালিকাভুক্ত থাকে। যে কেউ অ্যাকাউন্ট খুলে বিনামূল্যে বই সংগ্রহ করতে পারেন, ৯০ দিন পড়তে পারেন, তারপর বইটি পরের পাঠকের হাতে তুলে দেন। প্রতিটি বই এখন কোথায়, কার কাছে, তা সবসময় দেখা যায়।",
                 "Books owned by the Nagarik Boi library and books shared by community contributors are listed in one place. Anyone can open an account, collect a book for free, read it for 90 days, and then pass it on to the next reader. You can always see where each book is and who has it.",
               )}
             </p>

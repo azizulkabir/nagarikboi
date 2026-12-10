@@ -14,7 +14,7 @@ export function SiteFooter() {
             <span className="footer-mark"><BookMark /></span>
             <span><strong>{t("নাগরিক বই", "Nagarik Boi")}</strong><small>{t("NAGARIK BOI", "নাগরিক বই")}</small></span>
           </Link>
-          <p>{t("বই কিনে নয়, বই ভাগ করে পড়ার এক উন্মুক্ত কমিউনিটি। একটি বই — অনেক পাঠক।", "An open community for sharing books, not buying them. One book — many readers.")}</p>
+          <p>{t("আসুন সবাই মিলে বই পড়ি, আলো ছড়াই ঘরে ঘরে। একটি বই, অনেক পাঠক।", "Let us read together and spread the light from home to home. One book, many readers.")}</p>
         </div>
         <div>
           <h4>{t("বই", "Books")}</h4>

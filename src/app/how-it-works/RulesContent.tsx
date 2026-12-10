@@ -27,7 +27,7 @@ const rules = [
   {
     t: "৯০ দিন পর অন্য পাঠক অনুরোধ করতে পারবেন",
     te: "After 90 days, others can request it",
-    d: "৯০ দিন শেষ হলে অন্য যেকোনো পাঠক বইটি পড়ার অনুরোধ পাঠাতে পারবেন। বইটি এখন কার কাছে, কোন এলাকায় আছে — তা সবাই দেখতে পাবেন।",
+    d: "৯০ দিন শেষ হলে অন্য যেকোনো পাঠক বইটি পড়ার অনুরোধ পাঠাতে পারবেন। বইটি এখন কার কাছে, কোন এলাকায় আছে, তা সবাই দেখতে পাবেন।",
     de: "After 90 days, any other reader can send a request to read the book. Everyone can see who has the book now and in which area.",
   },
   {
@@ -53,8 +53,8 @@ export function RulesContent() {
         title={lang === "en" ? <>One book, in the hands of <em>many readers.</em></> : <>একটি বই, <em>অনেক পাঠকের</em> হাতে।</>}
       >
         {t(
-          "বই কারও একার নয়। প্রতিটি বই পাঠক থেকে পাঠকের হাতে ঘুরে বেড়ায় — সহজ কয়েকটি নিয়ম মেনে।",
-          "A book belongs to no one alone. Every book travels from reader to reader — following a few simple rules.",
+          "বই কারও একার নয়। প্রতিটি বই পাঠক থেকে পাঠকের হাতে ঘুরে বেড়ায়, সহজ কয়েকটি নিয়ম মেনে।",
+          "A book belongs to no one alone. Every book travels from reader to reader, following a few simple rules.",
         )}
       </PageHero>
       <div className="nb-container">

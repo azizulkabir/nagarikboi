@@ -59,7 +59,7 @@ export default function Home() {
             ? <h2>A book&apos;s life<br />doesn&apos;t end <em>on the last page.</em></h2>
             : <h2>বইয়ের জীবন<br />শেষ হয় না <em>শেষ পাতায়।</em></h2>}
           <div className="intro-copy">
-            <p>{t("একটি বই একজনের পড়া শেষ হলে, আরেকজনের পড়া শুরু হতে পারে। নাগরিক বই সেই সহজ ভাবনা থেকেই—যেখানে পাঠকেরা নিজেদের বই অন্যদের সঙ্গে ভাগ করে নেন, নতুন বইয়ের খোঁজ পান, আর বইকে ঘিরে তৈরি করেন পরিচিতির নতুন সেতু।", "When one reader finishes a book, another can begin. Nagarik Boi grew from that simple idea — readers share their books with others, discover new ones, and build new friendships around books.")}</p>
+            <p>{t("একটি বই একজনের পড়া শেষ হলে, আরেকজনের পড়া শুরু হতে পারে। নাগরিক বই সেই সহজ ভাবনা থেকেই, যেখানে পাঠকেরা নিজেদের বই অন্যদের সঙ্গে ভাগ করে নেন, নতুন বইয়ের খোঁজ পান, আর বইকে ঘিরে তৈরি করেন পরিচিতির নতুন সেতু।", "When one reader finishes a book, another can begin. Nagarik Boi grew from that simple idea: readers share their books with others, discover new ones, and build new friendships around books.")}</p>
             <p className="intro-signature">{t("পড়ার আনন্দ ছড়িয়ে পড়ুক সবার মাঝে।", "May the joy of reading reach everyone.")} <span>{t("নাগরিক বই", "Nagarik Boi")}</span></p>
           </div>
         </div>

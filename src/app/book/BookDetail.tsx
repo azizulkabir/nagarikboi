@@ -145,7 +145,7 @@ function ActionBox({ book }: { book: Book }) {
   else if (mine) {
     body = (
       <>
-        <Notice tone="ok">{held ? t(`বইটি এখন আপনার কাছে আছে — ${formatDate(book.holdUntil)} পর্যন্ত রাখতে পারবেন।`, `You have this book now — you can keep it until ${formatDate(book.holdUntil)}.`) : t("বইটি এখন আপনার কাছে আছে।", "You have this book now.")}</Notice>
+        <Notice tone="ok">{held ? t(`বইটি এখন আপনার কাছে আছে। ${formatDate(book.holdUntil)} পর্যন্ত রাখতে পারবেন।`, `You have this book now. You can keep it until ${formatDate(book.holdUntil)}.`) : t("বইটি এখন আপনার কাছে আছে।", "You have this book now.")}</Notice>
         {book.pendingRequestId && <Notice tone="warn"><b>{book.pendingRequesterName}</b> {t("বইটি পড়ার অনুরোধ করেছেন।", "has asked to read this book.")} <Link className="text-link" href="/account?tab=incoming">{t("অনুরোধ দেখুন", "View request")}</Link></Notice>}
       </>
     );
@@ -183,7 +183,7 @@ function ActionBox({ book }: { book: Book }) {
   } else if (!profileComplete(profile)) {
     body = (
       <>
-        <Notice tone="warn">{t("সংগ্রহ করার আগে প্রোফাইলে আপনার মোবাইল নম্বর, জেলা ও এলাকা যোগ করুন — যাতে বইটি আপনার কাছে পৌঁছানো যায়।", "Before collecting, add your mobile number, district and area to your profile — so the book can reach you.")}</Notice>
+        <Notice tone="warn">{t("সংগ্রহ করার আগে প্রোফাইলে আপনার মোবাইল নম্বর, জেলা ও এলাকা যোগ করুন, যাতে বইটি আপনার কাছে পৌঁছানো যায়।", "Before collecting, add your mobile number, district and area to your profile so the book can reach you.")}</Notice>
         <Link className="button button-primary" href="/account?tab=profile">{t("প্রোফাইল সম্পূর্ণ করুন", "Complete your profile")}</Link>
       </>
     );

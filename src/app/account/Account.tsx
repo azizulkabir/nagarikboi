@@ -139,7 +139,7 @@ function Reading({ books }: { books: Book[] }) {
               <p>
                 {left !== null && left > 0
                   ? <>{t("আরও", "You can keep it")} <b>{bn(left)} {t("দিন", "more days")}</b> {t(`রাখতে পারবেন (${formatDate(b.holdUntil)} পর্যন্ত)`, `(until ${formatDate(b.holdUntil)})`)}</>
-                  : <>{t("নির্ধারিত সময় শেষ — এখন অন্য পাঠক অনুরোধ করতে পারবেন", "Your time is up — other readers can now request it")}</>}
+                  : <>{t("নির্ধারিত সময় শেষ, এখন অন্য পাঠক অনুরোধ করতে পারবেন", "Your time is up, other readers can now request it")}</>}
                 {b.pendingRequestId && <> · <span className="nb-pill nb-pill-gold">{b.pendingRequesterName} {t("অনুরোধ করেছেন", "requested it")}</span></>}
               </p>
             </div>
@@ -193,7 +193,7 @@ function Uploads({ profile }: { profile: UserProfile }) {
   return (
     <div className="nb-stack">
       <div className="nb-row nb-row-between">
-        <p className="nb-muted" style={{ margin: 0 }}>{t(`আপনি ${bn(books.length)}টি বই দিয়েছেন — এর মধ্যে ${bn(out)}টি এখন অন্য পাঠকের কাছে।`, `You have shared ${books.length} books — ${out} of them are with other readers now.`)}</p>
+        <p className="nb-muted" style={{ margin: 0 }}>{t(`আপনি ${bn(books.length)}টি বই দিয়েছেন, এর মধ্যে ${bn(out)}টি এখন অন্য পাঠকের কাছে।`, `You have shared ${books.length} books, ${out} of them are with other readers now.`)}</p>
         <button className="button button-primary" onClick={() => setAdding(true)}>+ {t("নতুন বই আপলোড", "Upload a new book")}</button>
       </div>
       {books.length ? (

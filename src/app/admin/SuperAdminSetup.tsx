@@ -41,7 +41,7 @@ export function SuperAdminSetup() {
         <h2>{t("সুপার অ্যাডমিন সেটআপ", "Super admin setup")}</h2>
         <p className="nb-muted" style={{ lineHeight: 1.9 }}>
           {t("এই ওয়েবসাইটে এখনো কোনো সুপার অ্যাডমিন নেই। সেটআপ কোড দিয়ে নিচের বোতাম চাপলে আপনার অ্যাকাউন্ট", "This site has no super admin yet. Enter the setup code and press the button below to make your account")} (<b>{profile?.email ?? user?.email}</b>) {t("সুপার অ্যাডমিন হবে।", "the super admin.")}
-          {t("এটি শুধু একবারই করা যায় — পরে সুপার অ্যাডমিন অন্যদের অ্যাডমিন বানাতে পারবেন।", "This can only be done once — the super admin can then make others admins.")}
+          {t("এটি শুধু একবারই করা যায়। পরে সুপার অ্যাডমিন অন্যদের অ্যাডমিন বানাতে পারবেন।", "This can only be done once. The super admin can then make others admins.")}
         </p>
         {error && <Notice tone="error">{error}</Notice>}
         <label className="nb-field" style={{ margin: "16px 0" }}>
